@@ -10,7 +10,7 @@
   <!-- GitHub Pages may show this page at any missing address, however deep,
        so every link below starts from the site's root ("/") -->
   <!-- ?v= is the date of the last style or script change: a new date makes browsers fetch the new files, never mixing an old style sheet with a new page. Change it on every page together. -->
-  <link rel="stylesheet" href="/assets/styles.css?v=2026-11-08b">
+  <link rel="stylesheet" href="/assets/styles.css?v=2026-11-27zt">
   <!-- Favicon: a white Bodoni N on forest green -->
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicon-16.png">
@@ -22,16 +22,15 @@
   <div class="shell">
     <!-- Header: repeated on every page; change all pages together -->
     <header class="site-header wrap">
-      <a class="wordmark" href="/index.html"><svg class="wm-seed" viewBox="0 0 16 20" aria-hidden="true" focusable="false"><path class="wm-stem" pathLength="1" d="M8 16V9"/><path class="wm-leaf" d="M8 9q-5-5-8-2q3 4 8 2z"/><path class="wm-leaf" d="M8 9q5-5 8-2q-3 4-8 2z"/><circle class="wm-seed-dot" cx="8" cy="16.5" r="2.2"/></svg><span class="wm-reveal">Nora Ramli</span></a>
+      <a class="wordmark" href="/index.html"><svg class="wm-seed" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path class="wm-stem" d="M12 22.2C11.6 18.800 12.300 15.600 12 12.400"/><path class="wm-leaf" d="M12 12.400C11 8.600 7.600 6.200 2.600 6.800C3.800 11 7.200 13.200 12 12.400M10 11.200C8.400 10.200 7 9.300 5.600 8.400"/><path class="wm-leaf" d="M12 12.400C12.500 8 16 5 21.300 5.200C20.500 9.900 17 12.600 12 12.400M13.900 10.800C15.400 9.500 17 8.200 18.500 7"/><ellipse class="wm-seed-dot" cx="12" cy="24" rx="2" ry="1.700"/></svg><span class="wm-reveal">Nora Ramli</span></a>
       <!-- Phone menu: assets/site.js shows this button below 768px; without JavaScript the links stay visible -->
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul>
-          <li><a href="/about.html">About</a></li>
-          <li><a href="/thinking.html">Thinking</a></li>
-          <li><a href="/casefiles.html">A Closer Look</a></li>
-          <li><a href="/at-play.html">At Play</a></li>
-          <li><a href="/writing.html">Writing</a></li>
+          <li><a href="/index.html#about">About</a></li>
+          <li><a href="/index.html#library">A Closer Look</a></li>
+          <li><a href="/index.html#at-play">At Play</a></li>
+          <li><a href="/index.html#writing">Writing</a></li>
         </ul>
       </nav>
     </header>
@@ -46,33 +45,41 @@
       </section>
     </main>
 
-    <!-- Footer: repeated on every page; change all pages together -->
-    <footer class="site-footer wrap" id="contact">
-      <div class="footer-invite">
-        <h2 class="eyebrow">Contact</h2>
-        <p>Curious about something? Get in touch.</p>
-      </div>
-      <!-- LinkedIn and GitHub marks from Simple Icons (simpleicons.org), CC0; envelope drawn for this site -->
-      <ul class="icon-links">
-        <li>
-          <a href="mailto:norah.ramli@gmail.com" aria-label="Email" title="norah.ramli@gmail.com">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 4h19A1.5 1.5 0 0 1 23 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-19A1.5 1.5 0 0 1 1 18.5v-13A1.5 1.5 0 0 1 2.5 4z"/><path class="icon-cut" d="M2.5 6.5 12 13.25l9.5-6.75"/></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.linkedin.com/in/thisisnoraramli/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.71 1.637-1.452 3.37-1.452 3.601 0 4.267 2.37 4.267 4.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/noraramli" target="_blank" rel="me noopener" aria-label="GitHub (opens in a new tab)" title="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          </a>
-        </li>
+    <!-- Write to me: the closing band, repeated on every page; change all pages together -->
+    <footer class="write-band links-icons" id="contact" data-forest aria-labelledby="contact-title">
+      <svg class="envelope" viewBox="0 0 120 80" aria-hidden="true" focusable="false"><defs><filter id="pencil-cream" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.7" result="ga"/><feComposite in="d" in2="ga" operator="in"/></filter></defs><g filter="url(#pencil-cream)"><path class="envelope-line" d="M6 10 L114 10 L114 74 L6 74 Z"/><path class="envelope-line" d="M6 10 L60 46 L114 10"/><path class="envelope-line" d="M6 74 L46 38 M114 74 L74 38" opacity=".6"/></g></svg>
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-title"><em>Write</em> to me</h2>
+      <p class="write-lede">Curious about something? Get in touch.</p>
+      <ul class="write-links">
+        <!-- LinkedIn and GitHub marks from Simple Icons (simpleicons.org), CC0; envelope drawn for this site -->
+        <li><a href="mailto:norah.ramli@gmail.com" title="norah.ramli@gmail.com"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 4h19A1.5 1.5 0 0 1 23 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-19A1.5 1.5 0 0 1 1 18.5v-13A1.5 1.5 0 0 1 2.5 4z"/><path class="icon-cut" d="M2.5 6.5 12 13.25l9.5-6.75"/></svg><span class="write-word">Email</span></a></li>
+        <li><a href="https://www.linkedin.com/in/thisisnoraramli/" target="_blank" rel="me noopener" title="LinkedIn"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.71 1.637-1.452 3.37-1.452 3.601 0 4.267 2.37 4.267 4.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span class="write-word">LinkedIn</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://github.com/noraramli" target="_blank" rel="me noopener" title="GitHub"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="write-word">GitHub</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="/assets/nora-ramli-cv.pdf" target="_blank" rel="noopener" title="CV (PDF)"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 1h9L20.5 7v14.5A1.5 1.5 0 0 1 19 23H5.5A1.5 1.5 0 0 1 4 21.5v-19A1.5 1.5 0 0 1 5.5 1z"/><path class="icon-cut" d="M14.5 1.4V7h5.6"/><text class="icon-cv" x="12.2" y="18.2" text-anchor="middle">CV</text></svg><span class="write-word">CV</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a></li>
       </ul>
+      <!-- The music's licence asks for this credit -->
+      <p class="write-credit">Music: Erik Satie, <i>Gymnopédie No. 1</i>, performed by Kevin MacLeod, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     </footer>
   </div>
 
-  <script src="/assets/site.js?v=2026-11-08b" defer></script>
+  <!-- Turns the music on and off; shown by assets/home-music.js when sound is available.
+       A plainer drawing than the one on the loading screen, so it stays crisp when small -->
+  <button class="sound" type="button" hidden>
+    <span class="sound-label">Music off</span>
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 28.5H27M7 28.5V21.5H25V28.5"/>
+        <ellipse cx="15" cy="20" rx="9" ry="1.6"/>
+        <path d="M24.5 21V13.4C24.5 12 23.6 11.3 22.4 11.3"/>
+        <path d="M22.4 10.6C17.6 9.8 14 7 12.4 2.8M22.4 12.2C17 13.4 11.6 12.8 6.8 10.4M22.4 12.2L18.6 19.4"/>
+        <ellipse cx="9.6" cy="6.6" rx="4.75" ry="2.9" transform="rotate(126 9.6 6.6)"/>
+      </g>
+      <text class="phono-note" x="4" y="4" font-size="7">♪</text><text class="phono-note" x="8" y="2" font-size="6">♩</text><text class="phono-note" x="1" y="6" font-size="6">♪</text>
+    </svg>
+  </button>
+
+  <script src="/assets/site.js?v=2026-11-27zt" defer></script>
+  <script src="/assets/home-music.js?v=2026-11-27i" defer></script>
 </body>
 </html>

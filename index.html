@@ -15,11 +15,26 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Nora Ramli: sustainability risk, governance and reporting. A reader, writer and keen observer of life.">
   <!-- ?v= is the date of the last style or script change: a new date makes browsers fetch the new files, never mixing an old style sheet with a new page. Change it on every page together. -->
-  <link rel="stylesheet" href="assets/styles.css?v=2026-11-08b">
-  <!-- The seedling hint: each time Home opens, the name shows beside the seedling, then folds
-       in (assets/site.js). Set before the page paints, so the name is there from the start.
-       Skipped for visitors who reduce motion. -->
-  <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("seedling-hint")}</script>
+  <link rel="stylesheet" href="assets/styles.css?v=2026-11-27zt">
+  <link rel="stylesheet" href="assets/home.css?v=2026-11-27zz26">
+  <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="assets/img/monet-field-1-end-of-summer-1600.webp" imagesrcset="assets/img/monet-field-1-end-of-summer-900.webp 900w, assets/img/monet-field-1-end-of-summer-1600.webp 1600w" imagesizes="(max-width: 599px) 560px, 1100px">
+  <!-- Set before the page paints. "seedling-hint": the name shows beside the seedling, then folds in.
+       "arriving": the loading screen and the drawing-in, once per visit (until this browser tab is
+       closed); skipped when the address points part-way down the page. Neither happens for visitors
+       who reduce motion. If assets/home.js never arrives, the page simply shows itself. -->
+  <script>
+    (function (root) {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var seen = false;
+      try { seen = sessionStorage.getItem("home-arrived"); } catch (e) {}
+      if (seen || location.hash) { root.classList.add("seedling-hint"); return; }
+      root.classList.add("arriving", "is-loading");
+      setTimeout(function () {
+        if (!window.homeReady) root.classList.remove("arriving", "is-loading");
+      }, 5000);
+    })(document.documentElement);
+  </script>
   <!-- Favicon: a white Bodoni N on forest green -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon-16.png">
@@ -28,205 +43,1112 @@
 <body class="page-home">
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- What the drawings share: pencil lines, shading and light -->
+  <svg class="visually-hidden" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <radialGradient id="candle-glow"><stop offset="0" stop-color="#F3C46B" stop-opacity="0.34"/><stop offset="0.25" stop-color="#F3C46B" stop-opacity="0.2"/><stop offset="0.55" stop-color="#F3C46B" stop-opacity="0.07"/><stop offset="1" stop-color="#F3C46B" stop-opacity="0"/></radialGradient>
+    <filter id="pencil-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.2 1.45" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="pencil-cream" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.7" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="thread-cream" filterUnits="userSpaceOnUse" x="-40" y="-40" width="4000" height="1400">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.7" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="graphite" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <filter id="graphite-shelf" filterUnits="userSpaceOnUse" x="-1510" y="652" width="3620" height="62">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="ga"/>
+      <feComposite in="d" in2="ga" operator="in"/>
+    </filter>
+    <radialGradient id="light"><stop offset="0" stop-color="#fff3d2" stop-opacity=".9"/><stop offset=".55" stop-color="#fbe7bd" stop-opacity=".4"/><stop offset="1" stop-color="#fbe7bd" stop-opacity="0"/></radialGradient>
+    <pattern id="shading" width="28" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(10.6)">
+      <path d="M3 0V60" stroke="#55534c" stroke-width=".8" opacity=".55"/><path d="M10 0V60" stroke="#55534c" stroke-width="1.1" opacity=".4"/><path d="M17.5 0V60" stroke="#55534c" stroke-width=".7" opacity=".65"/><path d="M24 0V60" stroke="#55534c" stroke-width=".9" opacity=".45"/>
+    </pattern>
+  </defs></svg>
+
+  <!-- Loading screen and music choice (first page of a visit). Music never plays unless it is chosen -->
+  <div class="loader" role="dialog" aria-modal="true" aria-label="Welcome" tabindex="-1">
+    <div class="loader-inner">
+      <p class="loader-name">Nora Ramli</p>
+      <span class="loader-line"></span>
+      <div class="loader-ask">
+        <p class="loader-question">This house keeps a little music.</p>
+        <button class="loader-play" type="button" aria-label="Play music and enter">
+          <svg class="phono" viewBox="0 0 100 104" aria-hidden="true" focusable="false">
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" filter="url(#pencil-soft)">
+              <path stroke-width="1.6" d="M16 96 L84 96 L80 90 L20 90 Z"/><path stroke-width="1.8" d="M23 90 V72 H77 V90"/>
+              <path stroke-width="1" opacity=".7" d="M28 86 V76 H72 V86 Z"/><path stroke-width="1.5" d="M20 72 H80 L76 67 H24 Z"/>
+              <path stroke-width="1.6" d="M77 80 L88 81 L91 87"/><ellipse cx="46" cy="64" rx="24" ry="4.6" stroke-width="1.5"/>
+              <ellipse class="phono-record" cx="46" cy="64" rx="16" ry="3" stroke-width="1.1"/><path stroke-width="1.8" d="M74 67 V50 C74 46 71 44 67 44"/>
+              <path stroke-width="1.2" d="M67 44 L56 62"/><circle cx="56" cy="62" r="1.6" stroke-width="1"/>
+              <path stroke-width="1.7" d="M67 41 C58 38 50 31 44 18"/><path stroke-width="1.7" d="M67 47 C55 47 40 44 26 38"/>
+              <ellipse cx="33" cy="26" rx="16" ry="11" transform="rotate(-38 33 26)" stroke-width="1.8"/>
+              <path stroke-width=".8" opacity=".6" d="M33 26 C30 22 28 18 27 13 M33 26 C29 26 24 27 19 30 M33 26 C35 30 37 33 40 37"/>
+            </g>
+            <text class="phono-note" x="22" y="12" font-size="11">♪</text><text class="phono-note" x="30" y="8" font-size="9">♩</text><text class="phono-note" x="16" y="18" font-size="10">♪</text>
+          </svg>
+          <span class="loader-play-label">Play</span>
+        </button>
+        <button class="loader-silent" type="button">or enter in silence</button>
+      </div>
+    </div>
+  </div>
+
   <div class="shell">
     <!-- Header: repeated on every page; change all pages together -->
     <header class="site-header wrap">
       <!-- On Home the name is the masthead below, so the header shows the seedling alone; pointing at it unfurls the name beside it -->
-      <a class="wordmark" href="index.html"><svg class="wm-seed" viewBox="0 0 16 20" aria-hidden="true" focusable="false"><path class="wm-stem" pathLength="1" d="M8 16V9"/><path class="wm-leaf" d="M8 9q-5-5-8-2q3 4 8 2z"/><path class="wm-leaf" d="M8 9q5-5 8-2q-3 4-8 2z"/><circle class="wm-seed-dot" cx="8" cy="16.5" r="2.2"/></svg><span class="wm-reveal">Nora Ramli</span></a>
+      <a class="wordmark" href="index.html"><svg class="wm-seed" viewBox="0 0 24 28" aria-hidden="true" focusable="false"><path class="wm-stem" d="M12 22.2C11.6 18.800 12.300 15.600 12 12.400"/><path class="wm-leaf" d="M12 12.400C11 8.600 7.600 6.200 2.600 6.800C3.800 11 7.200 13.200 12 12.400M10 11.200C8.400 10.200 7 9.300 5.600 8.400"/><path class="wm-leaf" d="M12 12.400C12.500 8 16 5 21.300 5.200C20.500 9.900 17 12.600 12 12.400M13.900 10.800C15.400 9.500 17 8.200 18.500 7"/><ellipse class="wm-seed-dot" cx="12" cy="24" rx="2" ry="1.700"/></svg><span class="wm-reveal">Nora Ramli</span></a>
       <!-- Phone menu: assets/site.js shows this button below 768px; without JavaScript the links stay visible -->
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>Menu</button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
         <ul>
-          <li><a href="about.html">About</a></li>
-          <li><a href="thinking.html">Thinking</a></li>
-          <li><a href="casefiles.html">A Closer Look</a></li>
-          <li><a href="at-play.html">At Play</a></li>
-          <li><a href="writing.html">Writing</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#library">A Closer Look</a></li>
+          <li><a href="#at-play">At Play</a></li>
+          <li><a href="#writing">Writing</a></li>
         </ul>
       </nav>
     </header>
 
     <main id="main">
-      <!-- Hero -->
-      <section class="section hero wrap" aria-labelledby="hero-title">
-        <p class="eyebrow"><span class="nowrap">Sustainability risk</span> <span class="sep-break" aria-hidden="true">·</span> <span class="nowrap">Governance · Reporting</span></p>
-        <h1 id="hero-title" class="masthead">Nora Ramli</h1>
-        <p class="hero-intro">A reader, writer and keen observer of life, laying the foundations for a more sustainable future, one quiet decision at a time.</p>
-        <ul class="contact-links hero-links">
-          <li><a href="mailto:norah.ramli@gmail.com">Email</a></li>
-          <li><a href="https://www.linkedin.com/in/thisisnoraramli/" target="_blank" rel="me noopener">LinkedIn<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-          <li><a href="https://github.com/noraramli" target="_blank" rel="me noopener">GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-        </ul>
-      </section>
+      <!-- The arrival: the masthead, then the pencil window (assets/home.css, assets/home.js) -->
+      <section class="arrival" aria-labelledby="hero-title">
+        <div class="section hero wrap">
+          <p class="eyebrow arrive arrive-1"><span class="nowrap">Sustainability risk</span> <span class="sep-break" aria-hidden="true">·</span> <span class="nowrap">Governance · Reporting</span></p>
+          <h1 id="hero-title" class="masthead arrive arrive-1">Nora Ramli</h1>
+          <p class="hero-intro arrive arrive-2">A reader, writer and keen observer of life, laying the foundations for a more sustainable future, one quiet decision at a time.</p>
+        </div>
 
-      <!-- The same field, one year: Monet's Stacks of Wheat, public domain (CC0), Art Institute of Chicago.
-           A viewer: one large painting, four thumbnails to switch season. Behaviour is in assets/site.js. -->
-      <section class="section wrap" aria-label="The same field, one year">
-        <p class="eyebrow series-eyebrow">A habit of looking</p>
-        <figure class="series viewer" data-viewer>
-          <div class="viewer-stage">
-            <a class="viewer-link" href="https://www.artic.edu/artworks/64818" target="_blank" rel="noopener">
-              <img class="viewer-image"
-                   src="assets/img/monet-stacks-1-end-of-summer-1600.jpg"
-                   srcset="assets/img/monet-stacks-1-end-of-summer-800.jpg 800w, assets/img/monet-stacks-1-end-of-summer-1600.jpg 1600w"
-                   sizes="(min-width: 980px) 900px, calc(100vw - 48px)"
-                   width="1600" height="945"
-                   alt="Claude Monet, Stacks of Wheat (End of Summer): two wheat stacks casting long shadows across a field in low golden light.">
-            <span class="visually-hidden"> (opens in a new tab)</span></a>
+        <!-- The window: drawn in pencil (inline SVG), with a detail of Monet's painting behind the glass.
+             The painting sits in the arch at the size of the glass; the shelf runs past both screen edges. -->
+        <figure class="win">
+          <!-- Separate sheets, one above another, so that moving or fading one never redraws the rest -->
+          <div class="win-move" role="img" aria-label="A pencil-drawn arched window. Behind the glass, a detail of Claude Monet's Stacks of Wheat (End of Summer): a tall wheat stack in golden evening light. The sill runs out into a long shelf holding books, roses in an urn, candles, a vase of bluebells, a mantel clock and a cup of tea. A Russian blue cat sits on the sill, inside the window.">
+            <svg class="win-layer win-glow" viewBox="0 0 600 720" aria-hidden="true" focusable="false">
+              <ellipse cx="300" cy="380" rx="450" ry="400" fill="url(#light)"/>
+            </svg>
+            <div class="win-glass win-paint">
+              <img class="season-paint paint-1" srcset="assets/img/monet-field-1-end-of-summer-900.webp 900w, assets/img/monet-field-1-end-of-summer-1600.webp 1600w" sizes="(max-width: 599px) 560px, 1100px" src="assets/img/monet-field-1-end-of-summer-1600.webp" width="1600" height="945" alt="">
+              <img class="season-paint paint-2" data-srcset="assets/img/monet-field-2-autumn-900.webp 900w, assets/img/monet-field-2-autumn-1600.webp 1600w" sizes="(max-width: 599px) 560px, 1100px" data-src="assets/img/monet-field-2-autumn-1600.webp" width="1600" height="1042" alt="" hidden>
+              <img class="season-paint paint-3" data-srcset="assets/img/monet-field-3-winter-900.webp 900w, assets/img/monet-field-3-winter-1600.webp 1600w" sizes="(max-width: 599px) 560px, 1100px" data-src="assets/img/monet-field-3-winter-1600.webp" width="1600" height="1126" alt="" hidden>
+              <img class="season-paint paint-4" data-srcset="assets/img/monet-field-4-thaw-900.webp 900w, assets/img/monet-field-4-thaw-1600.webp 1600w" sizes="(max-width: 599px) 560px, 1100px" data-src="assets/img/monet-field-4-thaw-1600.webp" width="1600" height="1113" alt="" hidden>
+            </div>
+            <svg class="win-layer win-sash" viewBox="0 0 600 720" aria-hidden="true" focusable="false">
+              <path class="win-hatch" filter="url(#graphite)" fill="url(#shading)" fill-rule="evenodd" d="M-12 660 V340 A312 312 0 0 1 612 340 V660 Z M20 640 V340 A280 280 0 0 1 580 340 V640 Z"/>
+              <g class="win-frame win-pencil" filter="url(#graphite)">
+                <path class="win-draw" stroke-width="2.4" d="M20 640 V340 A280 280 0 0 1 580 340 V640"/>
+                <path class="win-draw" stroke-width="1.4" opacity="0.7" d="M23 638 L22 342 A278 278 0 0 1 577 339 L578 641"/>
+                <path class="win-draw" stroke-width="1.8" d="M-12 662 V340 A312 312 0 0 1 612 340 V662"/>
+                <path class="win-draw" stroke-width="1.2" opacity="0.55" d="M-28 664 V340 A328 328 0 0 1 628 340 V664"/>
+                <path class="win-draw" stroke-width="2" d="M207 76 V640"/>
+                <path class="win-draw" stroke-width="2" d="M393 76 V640"/>
+                <path class="win-draw" stroke-width="2" d="M26 285 H573"/>
+                <path class="win-draw" stroke-width="2" d="M21 465 H579"/>
+                <path class="win-draw" stroke-width="1.6" d="M20 640 H580"/>
+              </g>
+            </svg>
+            <svg class="win-layer win-room" viewBox="0 0 600 720" aria-hidden="true" focusable="false">
+            <!-- The sill, run out from the window to both screen edges -->
+            <g class="win-shelf win-pencil" filter="url(#graphite-shelf)">
+              <path stroke-width="2.2" d="M300 664 H-1500"/><path stroke-width="2.2" d="M300 664 H2100"/>
+              <path stroke-width="1.7" d="M300 684 H-1500"/><path stroke-width="1.7" d="M300 684 H2100"/>
+              <path stroke-width="1" opacity=".5" d="M300 694 H-1500"/><path stroke-width="1" opacity=".5" d="M300 694 H2100"/>
+              <path stroke-width=".7" opacity=".3" d="M300 702 H-1500"/><path stroke-width=".7" opacity=".3" d="M300 702 H2100"/>
+            </g>
+
+            <!-- Resting on the shelf -->
+            <g class="win-objects win-pencil">
+              <!-- A row of books -->
+              <g class="obj-row shelf-extra" filter="url(#graphite)">
+                <path stroke-width="1.2" d="M -458 664 V 572 H -441 V 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -456 581 H -443 M -456 585 H -443 M -456 652 H -443"/>
+                <path stroke-width="1.2" d="M -440 664 V 588 H -417 V 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -438 597 H -419 M -438 601 H -419 M -438 652 H -419"/>
+                <path stroke-width="1.2" d="M -416 664 V 564 H -402 V 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -414 573 H -404 M -414 577 H -404 M -414 652 H -404"/>
+                <path stroke-width="1.2" d="M -401 664 V 580 H -381 V 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -399 589 H -383 M -399 593 H -383 M -399 652 H -383"/>
+                <path stroke-width="1.2" d="M -380 664 V 594 H -368 V 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -378 603 H -370 M -378 607 H -370 M -378 652 H -370"/>
+                <path stroke-width="1.2" d="M -348 664 L -366 596 L -351 592 L -333 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M -362 605 L -350 602 M -338 655 L -349 658"/>
+              </g>
+              <!-- Roses in a footed urn -->
+              <g class="obj-roses shelf-extra" filter="url(#graphite)">
+                <path class="paper" d="M-302 600 Q-322.1 594 -347 609.6 Q-317.9 613.6 -302 600"/>
+                <path stroke-width="1" d="M-302 600 Q-322.1 594 -347 609.6 Q-317.9 613.6 -302 600"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-302 600 L-338.9 607.8"/>
+                <path class="paper" d="M-274 600 Q-258.1 613.6 -229 609.6 Q-253.9 594 -274 600"/>
+                <path stroke-width="1" d="M-274 600 Q-258.1 613.6 -229 609.6 Q-253.9 594 -274 600"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-274 600 L-237.1 607.8"/>
+                <path class="paper" d="M-310 590 Q-324.7 574.4 -354.2 577.3 Q-330.7 595.5 -310 590"/>
+                <path stroke-width="1" d="M-310 590 Q-324.7 574.4 -354.2 577.3 Q-330.7 595.5 -310 590"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-310 590 L-346.3 579.6"/>
+                <path class="paper" d="M-266 590 Q-245.3 595.5 -221.8 577.3 Q-251.3 574.4 -266 590"/>
+                <path stroke-width="1" d="M-266 590 Q-245.3 595.5 -221.8 577.3 Q-251.3 574.4 -266 590"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-266 590 L-229.7 579.6"/>
+                <path class="paper" d="M-318 562 Q-327 546.2 -351.9 544.7 Q-336.1 564 -318 562"/>
+                <path stroke-width="1" d="M-318 562 Q-327 546.2 -351.9 544.7 Q-336.1 564 -318 562"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-318 562 L-345.8 547.9"/>
+                <path class="paper" d="M-258 558 Q-239.9 560 -224.1 540.7 Q-249 542.2 -258 558"/>
+                <path stroke-width="1" d="M-258 558 Q-239.9 560 -224.1 540.7 Q-249 542.2 -258 558"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-258 558 L-230.2 543.9"/>
+                <path class="paper" d="M-300 534 Q-302.8 516.7 -325 508.1 Q-317.2 530.6 -300 534"/>
+                <path stroke-width="1" d="M-300 534 Q-302.8 516.7 -325 508.1 Q-317.2 530.6 -300 534"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-300 534 L-320.5 512.8"/>
+                <path class="paper" d="M-274 532 Q-256.6 529.8 -247.2 507.9 Q-270 514.9 -274 532"/>
+                <path stroke-width="1" d="M-274 532 Q-256.6 529.8 -247.2 507.9 Q-270 514.9 -274 532"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-274 532 L-252.1 512.2"/>
+                <path class="paper" d="M-288 524 Q-285.8 511.1 -300.2 501 Q-299.9 518.6 -288 524"/>
+                <path stroke-width="1" d="M-288 524 Q-285.8 511.1 -300.2 501 Q-299.9 518.6 -288 524"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-288 524 L-298 505.2"/>
+                <path class="paper" d="M-284 524 Q-272.3 518.2 -272.6 500.6 Q-286.6 511.1 -284 524"/>
+                <path stroke-width="1" d="M-284 524 Q-272.3 518.2 -272.6 500.6 Q-286.6 511.1 -284 524"/>
+                <path stroke-width="0.6" opacity="0.55" d="M-284 524 L-274.7 504.8"/>
+                <path stroke-width="0.9" opacity="0.7" d="M-288 604 C-290 590 -290 585 -290 580"/>
+                <path stroke-width="0.8" opacity="0.7" d="M -296 604 C -302 596 -308 592 -314 588 M -280 604 C -274 596 -268 592 -262 588 M -286 520 V 510"/>
+                <path class="paper" d="M -306 522.5 C -315 523.6 -324 530.8 -322.2 541.6 C -320.4 550.6 -313.2 555.1 -304.2 554.6 C -295.2 552.4 -288.9 545.2 -289.8 537.1 C -289.8 529 -297 523.6 -306 522.5"/>
+                <path stroke-width="0.9" d="M -304.6 533 C -308.2 531.5 -311 534 -309.6 536.9 C -308.2 539.8 -303.1 539.4 -302.4 536.2 C -301.7 531.9 -307.4 528.6 -311.8 531.2"/>
+                <path stroke-width="1" d="M -311.8 531.2 C -316.1 534.4 -315 540.9 -309.6 543 C -304.2 544.8 -298.4 542 -298.1 536.2 C -297.7 531.9 -300.6 528.6 -304.2 527.9"/>
+                <path stroke-width="1.2" d="M -312.1 530.1 C -319 529 -323.6 535.1 -321.5 541.6 C -319.7 547.4 -313.6 549.2 -308.9 547"/>
+                <path stroke-width="1.2" d="M -303.5 527.2 C -295.9 524.7 -288.7 530.8 -289.8 538.4 C -290.5 545.2 -297 548.1 -302 544.5"/>
+                <path stroke-width="1" d="M -302.4 527.2 C -304.2 521.8 -311.4 521.8 -313.6 529"/>
+                <path stroke-width="1.2" d="M -294.1 545.2 C -296.3 553.5 -307.8 556 -313.6 551.7 C -315.7 550.2 -316.8 548.8 -317.2 546.6"/>
+                <path stroke-width="0.9" d="M -302 544.5 C -304.2 548.8 -307.8 549.2 -308.9 547"/>
+                <path class="paper" d="M -268 520.5 C -259 521.6 -250 528.8 -251.8 539.6 C -253.6 548.6 -260.8 553.1 -269.8 552.6 C -278.8 550.4 -285.1 543.2 -284.2 535.1 C -284.2 527 -277 521.6 -268 520.5"/>
+                <path stroke-width="0.9" d="M -269.4 531 C -265.8 529.5 -263 532 -264.4 534.9 C -265.8 537.8 -270.9 537.4 -271.6 534.2 C -272.3 529.9 -266.6 526.6 -262.2 529.2"/>
+                <path stroke-width="1" d="M -262.2 529.2 C -257.9 532.4 -259 538.9 -264.4 541 C -269.8 542.8 -275.6 540 -275.9 534.2 C -276.3 529.9 -273.4 526.6 -269.8 525.9"/>
+                <path stroke-width="1.2" d="M -261.9 528.1 C -255 527 -250.4 533.1 -252.5 539.6 C -254.3 545.4 -260.4 547.2 -265.1 545"/>
+                <path stroke-width="1.2" d="M -270.5 525.2 C -278.1 522.7 -285.3 528.8 -284.2 536.4 C -283.5 543.2 -277 546.1 -272 542.5"/>
+                <path stroke-width="1" d="M -271.6 525.2 C -269.8 519.8 -262.6 519.8 -260.4 527"/>
+                <path stroke-width="1.2" d="M -279.9 543.2 C -277.7 551.5 -266.2 554 -260.4 549.7 C -258.3 548.2 -257.2 546.8 -256.8 544.6"/>
+                <path stroke-width="0.9" d="M -272 542.5 C -269.8 546.8 -266.2 547.2 -265.1 545"/>
+                <path class="paper" d="M -325 556.8 C -315 558 -305 566 -307 578 C -309 588 -317 593 -327 592.4 C -337 590 -344 582 -343 573 C -343 564 -335 558 -325 556.8"/>
+                <path stroke-width="0.9" d="M -326.6 568.4 C -322.6 566.8 -319.4 569.6 -321 572.8 C -322.6 576 -328.2 575.6 -329 572 C -329.8 567.2 -323.4 563.6 -318.6 566.4"/>
+                <path stroke-width="1" d="M -318.6 566.4 C -313.8 570 -315 577.2 -321 579.6 C -327 581.6 -333.4 578.4 -333.8 572 C -334.2 567.2 -331 563.6 -327 562.8"/>
+                <path stroke-width="1.2" d="M -318.2 565.2 C -310.6 564 -305.4 570.8 -307.8 578 C -309.8 584.4 -316.6 586.4 -321.8 584"/>
+                <path stroke-width="1.2" d="M -327.8 562 C -336.2 559.2 -344.2 566 -343 574.4 C -342.2 582 -335 585.2 -329.4 581.2"/>
+                <path stroke-width="1" d="M -329 562 C -327 556 -319 556 -316.6 564"/>
+                <path stroke-width="1.2" d="M -338.2 582 C -335.8 591.2 -323 594 -316.6 589.2 C -314.2 587.6 -313 586 -312.6 583.6"/>
+                <path stroke-width="0.9" d="M -329.4 581.2 C -327 586 -323 586.4 -321.8 584"/>
+                <path class="paper" d="M -251 554.8 C -261 556 -271 564 -269 576 C -267 586 -259 591 -249 590.4 C -239 588 -232 580 -233 571 C -233 562 -241 556 -251 554.8"/>
+                <path stroke-width="0.9" d="M -249.4 566.4 C -253.4 564.8 -256.6 567.6 -255 570.8 C -253.4 574 -247.8 573.6 -247 570 C -246.2 565.2 -252.6 561.6 -257.4 564.4"/>
+                <path stroke-width="1" d="M -257.4 564.4 C -262.2 568 -261 575.2 -255 577.6 C -249 579.6 -242.6 576.4 -242.2 570 C -241.8 565.2 -245 561.6 -249 560.8"/>
+                <path stroke-width="1.2" d="M -257.8 563.2 C -265.4 562 -270.6 568.8 -268.2 576 C -266.2 582.4 -259.4 584.4 -254.2 582"/>
+                <path stroke-width="1.2" d="M -248.2 560 C -239.8 557.2 -231.8 564 -233 572.4 C -233.8 580 -241 583.2 -246.6 579.2"/>
+                <path stroke-width="1" d="M -247 560 C -249 554 -257 554 -259.4 562"/>
+                <path stroke-width="1.2" d="M -237.8 580 C -240.2 589.2 -253 592 -259.4 587.2 C -261.8 585.6 -263 584 -263.4 581.6"/>
+                <path stroke-width="0.9" d="M -246.6 579.2 C -249 584 -253 584.4 -254.2 582"/>
+                <path class="paper" d="M -288 546.5 C -275.5 548 -263 558 -265.5 573 C -268 585.5 -278 591.8 -290.5 591 C -303 588 -311.8 578 -310.5 566.8 C -310.5 555.5 -300.5 548 -288 546.5"/>
+                <path stroke-width="0.9" d="M -290 561 C -285 559 -281 562.5 -283 566.5 C -285 570.5 -292 570 -293 565.5 C -294 559.5 -286 555 -280 558.5"/>
+                <path stroke-width="1" d="M -280 558.5 C -274 563 -275.5 572 -283 575 C -290.5 577.5 -298.5 573.5 -299 565.5 C -299.5 559.5 -295.5 555 -290.5 554"/>
+                <path stroke-width="1.2" d="M -279.5 557 C -270 555.5 -263.5 564 -266.5 573 C -269 581 -277.5 583.5 -284 580.5"/>
+                <path stroke-width="1.2" d="M -291.5 553 C -302 549.5 -312 558 -310.5 568.5 C -309.5 578 -300.5 582 -293.5 577"/>
+                <path stroke-width="1" d="M -293 553 C -290.5 545.5 -280.5 545.5 -277.5 555.5"/>
+                <path stroke-width="1.2" d="M -304.5 578 C -301.5 589.5 -285.5 593 -277.5 587 C -274.5 585 -273 583 -272.5 580"/>
+                <path stroke-width="0.9" d="M -293.5 577 C -290.5 583 -285.5 583.5 -284 580.5"/>
+                <path class="paper" d="M -286 514 C -295 510 -295 496 -286 490 C -277 496 -277 510 -286 514"/>
+                <path stroke-width="1.1" d="M -286 514 C -295 510 -295 496 -286 490 C -277 496 -277 510 -286 514"/>
+                <path stroke-width="0.8" opacity="0.8" d="M -289 512 C -290 502 -284 498 -283 492 M -286 514 C -292 513 -296 508 -297 503 M -286 514 C -280 513 -276 508 -275 503"/>
+                <path class="paper" d="M -295 646 C -316 640 -324 624 -321 605 H -255 C -252 624 -260 640 -281 646 Z"/>
+                <path stroke-width="1.4" d="M -295 646 C -316 640 -324 624 -321 605"/>
+                <path stroke-width="1.4" d="M -281 646 C -260 640 -252 624 -255 605"/>
+                <path stroke-width="1.2" d="M -325 605 C -325 599 -251 599 -251 605 C -251 609 -325 609 -325 605"/>
+                <path stroke-width="1.2" d="M -321 615 C -338 606 -340 632 -317 632 M -255 615 C -238 606 -236 632 -259 632"/>
+                <path stroke-width="0.8" opacity="0.6" d="M -318 628 C -306 633 -270 633 -258 628"/>
+                <path stroke-width="0.8" opacity="0.6" d="M -310 632 C -306 639 -301 643 -296 645 M -299 633 C -297 639 -294 643 -292 645 M -288 633 V 645 M -277 633 C -279 639 -282 643 -284 645 M -266 632 C -270 639 -275 643 -280 645"/>
+                <path stroke-width="1.2" d="M -295 646 C -294 650 -296 654 -301 657 H -275 C -280 654 -282 650 -281 646"/>
+                <path stroke-width="1.3" d="M -308 664 V 657 H -268 V 664"/>
+              </g>
+              <!-- A short candle in its dish -->
+              <g class="obj-short shelf-extra">
+                <circle class="candle-glow" cx="-143.5" cy="604" r="70" fill="url(#candle-glow)" stroke="none"/>
+                <g filter="url(#graphite)">
+                <path stroke-width="1.2" d="M-164 658 C-160 666 -126 666 -122 658 Z"/>
+                <path stroke-width="1.1" d="M-150 658 V618 H-137 V658"/>
+                <path stroke-width="0.7" opacity="0.6" d="M-137 624 C-134 628 -139 632 -137 637"/>
+                <path class="flame" stroke-width="0.9" opacity="0.8" d="M-143.5 616 C-148 609 -146 602 -143.5 596 C-141 602 -139 609 -143.5 616"/>
+                <ellipse cx="-117" cy="655" rx="5.5" ry="5" stroke-width="1"/>
+                </g></g>
+              <!-- A candlestick -->
+              <g class="obj-candle win-shelf-candle">
+                <circle class="candle-glow" cx="-90" cy="546" r="70" fill="url(#candle-glow)" stroke="none"/>
+                <g filter="url(#graphite)">
+                <path stroke-width="1.3" d="M-104 664 C-103 657 -94 655 -93 648 L-93 612 C-98 610 -98 605 -93 603 L-87 603 C-82 605 -82 610 -87 612 L-87 648 C-86 655 -77 657 -76 664"/>
+                <path stroke-width="1.1" d="M-94 603 V560 H-86 V603"/>
+                <path class="flame" stroke-width="0.9" opacity="0.8" d="M-90 558 C-95 550 -92 542 -90 536 C-88 542 -85 550 -90 558"/>
+                </g></g>
+              <!-- A stack of books -->
+              <g class="obj-stack win-shelf-books" filter="url(#graphite)">
+                <path stroke-width="1.2" d="M-40 664 V650 H34 V664"/>
+                <path stroke-width="0.6" opacity="0.4" d="M-36 657 H30"/>
+                <path stroke-width="0.8" opacity="0.6" d="M-30 664 V650 M-26 664 V650"/>
+                <path stroke-width="1.2" d="M-34 650 V639 H28 V650"/>
+                <path stroke-width="0.6" opacity="0.4" d="M-30 644.5 H24"/>
+                <path stroke-width="0.8" opacity="0.6" d="M18 650 V639 M22 650 V639"/>
+                <path stroke-width="1.2" d="M-42 639 V626 H30 V639 Z"/>
+                <path stroke-width="0.6" opacity="0.4" d="M-38 632.5 H26"/>
+              </g>
+              <!-- A vase of bluebells -->
+              <g class="obj-vase win-shelf-vase" filter="url(#graphite)">
+                <path stroke-width="1.3" d="M652 664 C642 650 644 630 654 622 V610 H666 V622 C676 630 678 650 668 664"/>
+                <path stroke-width="1.2" d="M650 610 H670"/>
+                <path stroke-width="0.7" opacity="0.5" d="M646 636 C654 640 666 640 674 636 M646 648 C654 652 666 652 674 648"/>
+                <g class="bluebells">
+                <path class="paper" d="M657 610 C650 588 640 572 622 566 C636 560 652 580 660 610 Z"/>
+                <path stroke-width="0.9" opacity="0.85" d="M657 610 C650 588 640 572 622 566 C636 560 652 580 660 610"/>
+                <path class="paper" d="M663 610 C670 586 682 572 702 570 C690 562 672 574 661 606 Z"/>
+                <path stroke-width="0.9" opacity="0.85" d="M663 610 C670 586 682 572 702 570 C690 562 672 574 661 606"/>
+                <path class="paper" d="M659 610 C652 580 650 556 654 534 C660 556 661 584 661 610 Z"/>
+                <path stroke-width="0.9" opacity="0.85" d="M659 610 C652 580 650 556 654 534 C660 556 661 584 661 610"/>
+                <path stroke-width="1" d="M659 610 C652 572 640 528 618 528"/>
+                <path stroke-width="0.8" d="M641.7 549.3 Q637.7 547.8 636.2 552.3"/>
+                <path class="paper" d="M636.2 552.3 C632 552 630.3 556.9 630 560.6 L626.8 562.8 C629.3 564.6 630.9 564.1 632 563.1 C632.5 565.7 635 566.1 636.4 563.9 C637.1 565.2 638.4 566.2 641.3 565.4 L639.1 562.2 C640.1 558.6 640.2 553.5 636.2 552.3"/>
+                <path stroke-width="1" d="M636.2 552.3 C632 552 630.3 556.9 630 560.6 L626.8 562.8 C629.3 564.6 630.9 564.1 632 563.1 C632.5 565.7 635 566.1 636.4 563.9 C637.1 565.2 638.4 566.2 641.3 565.4 L639.1 562.2 C640.1 558.6 640.2 553.5 636.2 552.3"/>
+                <path stroke-width="0.8" d="M635.2 538.5 Q631.2 537 629.7 541.5"/>
+                <path class="paper" d="M629.7 541.5 C625.6 541.4 624 546.3 623.9 550 L620.8 552.3 C623.3 554.1 624.9 553.5 626 552.5 C626.5 555 629.1 555.4 630.3 553.1 C631.1 554.4 632.4 555.4 635.4 554.4 L633 551.3 C633.9 547.7 633.8 542.6 629.7 541.5"/>
+                <path stroke-width="1" d="M629.7 541.5 C625.6 541.4 624 546.3 623.9 550 L620.8 552.3 C623.3 554.1 624.9 553.5 626 552.5 C626.5 555 629.1 555.4 630.3 553.1 C631.1 554.4 632.4 555.4 635.4 554.4 L633 551.3 C633.9 547.7 633.8 542.6 629.7 541.5"/>
+                <path stroke-width="0.8" d="M627.8 531.2 Q623.8 529.7 622.3 534.2"/>
+                <path class="paper" d="M622.3 534.2 C618.2 534.3 617 539.3 617.1 543 L614.1 545.6 C616.8 547.2 618.3 546.4 619.3 545.4 C620.1 547.9 622.6 548 623.7 545.7 C624.6 546.9 626 547.8 628.8 546.6 L626.3 543.7 C626.9 540 626.4 534.9 622.3 534.2"/>
+                <path stroke-width="1" d="M622.3 534.2 C618.2 534.3 617 539.3 617.1 543 L614.1 545.6 C616.8 547.2 618.3 546.4 619.3 545.4 C620.1 547.9 622.6 548 623.7 545.7 C624.6 546.9 626 547.8 628.8 546.6 L626.3 543.7 C626.9 540 626.4 534.9 622.3 534.2"/>
+                <path stroke-width="0.8" d="M619.3 528.1 Q615.3 526.6 613.8 531.1"/>
+                <path class="paper" d="M613.8 531.1 C609.7 531.4 608.7 536.4 608.9 540.1 L606 542.7 C608.7 544.2 610.2 543.4 611.2 542.4 C612 544.8 614.6 544.9 615.6 542.5 C616.5 543.7 617.9 544.5 620.7 543.3 L618.1 540.4 C618.6 536.7 617.9 531.7 613.8 531.1"/>
+                <path stroke-width="1" d="M613.8 531.1 C609.7 531.4 608.7 536.4 608.9 540.1 L606 542.7 C608.7 544.2 610.2 543.4 611.2 542.4 C612 544.8 614.6 544.9 615.6 542.5 C616.5 543.7 617.9 544.5 620.7 543.3 L618.1 540.4 C618.6 536.7 617.9 531.7 613.8 531.1"/>
+                <path stroke-width="1" d="M661 610 C666 568 682 534 702 538"/>
+                <path stroke-width="0.8" d="M678.5 552.2 Q682.5 550.7 684 555.2"/>
+                <path class="paper" d="M684 555.2 C680.2 556.4 680.3 561.3 681.2 564.7 L679.1 567.7 C681.9 568.6 683.2 567.5 683.8 566.3 C685.1 568.4 687.5 568 688 565.6 C689 566.5 690.6 567 692.9 565.3 L689.9 563.1 C689.6 559.6 688 555 684 555.2"/>
+                <path stroke-width="1" d="M684 555.2 C680.2 556.4 680.3 561.3 681.2 564.7 L679.1 567.7 C681.9 568.6 683.2 567.5 683.8 566.3 C685.1 568.4 687.5 568 688 565.6 C689 566.5 690.6 567 692.9 565.3 L689.9 563.1 C689.6 559.6 688 555 684 555.2"/>
+                <path stroke-width="0.8" d="M685.8 543.4 Q689.8 541.9 691.3 546.4"/>
+                <path class="paper" d="M691.3 546.4 C687.4 547.4 687.3 552.3 688.1 555.7 L685.9 558.7 C688.7 559.6 690 558.6 690.7 557.5 C691.9 559.6 694.3 559.3 694.9 556.9 C695.9 557.8 697.4 558.4 699.8 556.7 L696.9 554.5 C696.7 550.9 695.3 546.3 691.3 546.4"/>
+                <path stroke-width="1" d="M691.3 546.4 C687.4 547.4 687.3 552.3 688.1 555.7 L685.9 558.7 C688.7 559.6 690 558.6 690.7 557.5 C691.9 559.6 694.3 559.3 694.9 556.9 C695.9 557.8 697.4 558.4 699.8 556.7 L696.9 554.5 C696.7 550.9 695.3 546.3 691.3 546.4"/>
+                <path stroke-width="0.8" d="M693.9 538.5 Q697.9 537 699.4 541.5"/>
+                <path class="paper" d="M699.4 541.5 C695.4 542.2 695 547.1 695.6 550.6 L693.1 553.4 C695.9 554.5 697.2 553.6 698 552.5 C699 554.7 701.5 554.6 702.2 552.2 C703.2 553.2 704.6 553.9 707.2 552.4 L704.4 549.9 C704.5 546.4 703.3 541.6 699.4 541.5"/>
+                <path stroke-width="1" d="M699.4 541.5 C695.4 542.2 695 547.1 695.6 550.6 L693.1 553.4 C695.9 554.5 697.2 553.6 698 552.5 C699 554.7 701.5 554.6 702.2 552.2 C703.2 553.2 704.6 553.9 707.2 552.4 L704.4 549.9 C704.5 546.4 703.3 541.6 699.4 541.5"/>
+                <path stroke-width="0.8" d="M701.4 537.9 Q705.4 536.4 706.9 540.9"/>
+                <path class="paper" d="M706.9 540.9 C702.9 541.3 702.1 546.2 702.5 549.7 L699.9 552.3 C702.5 553.7 703.9 552.9 704.8 551.8 C705.7 554.1 708.1 554.1 709 551.8 C709.9 552.9 711.3 553.7 713.9 552.3 L711.3 549.7 C711.7 546.2 710.9 541.3 706.9 540.9"/>
+                <path stroke-width="1" d="M706.9 540.9 C702.9 541.3 702.1 546.2 702.5 549.7 L699.9 552.3 C702.5 553.7 703.9 552.9 704.8 551.8 C705.7 554.1 708.1 554.1 709 551.8 C709.9 552.9 711.3 553.7 713.9 552.3 L711.3 549.7 C711.7 546.2 710.9 541.3 706.9 540.9"/>
+                <path stroke-width="1" d="M660 610 C660 566 662 508 680 502"/>
+                <path stroke-width="0.8" d="M664.7 532.2 Q668.7 530.7 670.2 535.2"/>
+                <path class="paper" d="M670.2 535.2 C666.4 536.5 666.6 541.5 667.7 544.9 L665.6 548.1 C668.6 548.9 669.8 547.8 670.5 546.6 C671.8 548.7 674.3 548.1 674.7 545.7 C675.8 546.5 677.4 547 679.7 545.1 L676.5 543.1 C676.1 539.5 674.3 534.8 670.2 535.2"/>
+                <path stroke-width="1" d="M670.2 535.2 C666.4 536.5 666.6 541.5 667.7 544.9 L665.6 548.1 C668.6 548.9 669.8 547.8 670.5 546.6 C671.8 548.7 674.3 548.1 674.7 545.7 C675.8 546.5 677.4 547 679.7 545.1 L676.5 543.1 C676.1 539.5 674.3 534.8 670.2 535.2"/>
+                <path stroke-width="0.8" d="M666.6 523.6 Q662.6 522.1 661.1 526.6"/>
+                <path class="paper" d="M661.1 526.6 C657.1 526.2 655.3 530.8 654.9 534.4 L651.7 536.5 C654 538.4 655.6 537.9 656.7 537 C657.1 539.5 659.6 540 660.9 537.9 C661.6 539.2 662.8 540.3 665.7 539.5 L663.7 536.3 C664.8 532.9 665 527.8 661.1 526.6"/>
+                <path stroke-width="1" d="M661.1 526.6 C657.1 526.2 655.3 530.8 654.9 534.4 L651.7 536.5 C654 538.4 655.6 537.9 656.7 537 C657.1 539.5 659.6 540 660.9 537.9 C661.6 539.2 662.8 540.3 665.7 539.5 L663.7 536.3 C664.8 532.9 665 527.8 661.1 526.6"/>
+                <path stroke-width="0.8" d="M669.9 513.6 Q673.9 512.1 675.4 516.6"/>
+                <path class="paper" d="M675.4 516.6 C671.5 517.6 671.4 522.6 672.2 526.1 L669.9 529.2 C672.8 530.1 674.1 529.1 674.9 527.9 C676.1 530.1 678.6 529.8 679.1 527.3 C680.2 528.3 681.7 528.9 684.2 527.2 L681.2 524.9 C681 521.3 679.5 516.5 675.4 516.6"/>
+                <path stroke-width="1" d="M675.4 516.6 C671.5 517.6 671.4 522.6 672.2 526.1 L669.9 529.2 C672.8 530.1 674.1 529.1 674.9 527.9 C676.1 530.1 678.6 529.8 679.1 527.3 C680.2 528.3 681.7 528.9 684.2 527.2 L681.2 524.9 C681 521.3 679.5 516.5 675.4 516.6"/>
+                <path stroke-width="0.8" d="M674.2 506.3 Q678.2 504.8 679.7 509.3"/>
+                <path class="paper" d="M679.7 509.3 C675.7 510.1 675.3 515.1 676 518.7 L673.5 521.6 C676.3 522.7 677.7 521.8 678.5 520.6 C679.6 522.9 682.1 522.6 682.8 520.2 C683.8 521.2 685.3 521.9 687.9 520.3 L685 517.9 C685 514.2 683.8 509.4 679.7 509.3"/>
+                <path stroke-width="1" d="M679.7 509.3 C675.7 510.1 675.3 515.1 676 518.7 L673.5 521.6 C676.3 522.7 677.7 521.8 678.5 520.6 C679.6 522.9 682.1 522.6 682.8 520.2 C683.8 521.2 685.3 521.9 687.9 520.3 L685 517.9 C685 514.2 683.8 509.4 679.7 509.3"/>
+                <path stroke-width="0.8" d="M679.5 502.2 Q683.5 500.7 685 505.2"/>
+                <path class="paper" d="M685 505.2 C680.9 505.6 680.1 510.6 680.5 514.2 L677.8 516.9 C680.5 518.2 681.9 517.4 682.8 516.4 C683.7 518.7 686.2 518.7 687.1 516.4 C688 517.4 689.5 518.2 692.2 516.9 L689.5 514.2 C689.8 510.6 689 505.6 685 505.2"/>
+                <path stroke-width="1" d="M685 505.2 C680.9 505.6 680.1 510.6 680.5 514.2 L677.8 516.9 C680.5 518.2 681.9 517.4 682.8 516.4 C683.7 518.7 686.2 518.7 687.1 516.4 C688 517.4 689.5 518.2 692.2 516.9 L689.5 514.2 C689.8 510.6 689 505.6 685 505.2"/>
+
+                </g>
+              </g>
+              <!-- Two leaning books -->
+              <g class="obj-leaning win-shelf-leaning" filter="url(#graphite)">
+                <path stroke-width="1.2" d="M720 664 V600 H734 V664"/>
+                <path stroke-width="1.2" d="M734 664 L750 606 L763 610 L748 664"/>
+                <path stroke-width="0.7" opacity="0.5" d="M722 612 H732 M722 652 H732"/>
+                <path stroke-width="0.7" opacity="0.5" d="M748 616 L759 619 M739 655 L747 657"/>
+              </g>
+              <!-- A mantel clock; assets/home.js sets its hands to the visitor's own time -->
+              <g class="obj-clock shelf-extra" filter="url(#graphite)">
+                <path stroke-width="1.4" d="M806 664 V653 H924 V664"/>
+                <path stroke-width="1.2" d="M814 653 V645 H916 V653"/>
+                <path stroke-width="1.6" d="M822 645 V560 A43 43 0 0 1 908 560 V645"/>
+                <path stroke-width="0.8" opacity="0.55" d="M828 645 V561 A37 37 0 0 1 902 561 V645"/>
+                <path stroke-width="1.1" d="M857 517 C857 510 873 510 873 517"/>
+                <ellipse cx="865" cy="505" rx="4.5" ry="5" stroke-width="1.1"/>
+                <ellipse cx="865" cy="564" rx="30" ry="30" stroke-width="1.4"/>
+                <ellipse cx="865" cy="564" rx="26.5" ry="26.5" stroke-width="0.7" opacity="0.6"/>
+                <path stroke-width="1" opacity="0.85" d="M865 544 L865 539 M876 544.9 L877.5 542.3 M884.1 553 L886.7 551.5 M885 564 L890 564 M884.1 575 L886.7 576.5 M876 583.1 L877.5 585.7 M865 584 L865 589 M854 583.1 L852.5 585.7 M845.9 575 L843.3 576.5 M845 564 L840 564 M845.9 553 L843.3 551.5 M854 544.9 L852.5 542.3"/>
+                <g class="clock-hour" transform="rotate(305 865 564)"><path stroke-width="1.7" d="M865 566 V550"/></g>
+                <g class="clock-minute" transform="rotate(60 865 564)"><path stroke-width="1.1" d="M865 567 V544"/></g>
+                <g class="clock-second"><path stroke-width="0.6" opacity="0.8" d="M865 569 V541"/></g>
+                <ellipse cx="865" cy="564" rx="1.8" ry="1.8" stroke-width="1.2"/>
+                <path stroke-width="1" opacity="0.8" d="M850 603 H880 V638 H850 Z"/>
+                <g class="pendulum"><path stroke-width="0.9" opacity="0.8" d="M865 603 V622"/>
+                <ellipse cx="865" cy="627" rx="5" ry="5" stroke-width="1.1"/></g>
+              </g>
+              <!-- A tall candlestick -->
+              <g class="obj-tall shelf-extra">
+                <circle class="candle-glow" cx="985" cy="510" r="70" fill="url(#candle-glow)" stroke="none"/>
+                <g filter="url(#graphite)">
+                <path stroke-width="1.3" d="M968 664 C969 656 980 654 982 646 L982 584 C976 582 976 576 982 574 L988 574 C994 576 994 582 988 584 L988 646 C990 654 1001 656 1002 664"/>
+                <path stroke-width="0.8" opacity="0.6" d="M980 620 H990 M980 612 H990"/>
+                <path stroke-width="1.1" d="M981 574 V524 H989 V574"/>
+                <path class="flame" stroke-width="0.9" opacity="0.8" d="M985 522 C980 514 983 506 985 500 C987 506 990 514 985 522"/>
+                </g></g>
+              <!-- Books and a cup of tea -->
+              <g class="obj-tea shelf-extra" filter="url(#graphite)">
+                <path stroke-width="1.2" d="M1030 664 V650 H1114 V664"/>
+                <path stroke-width="0.6" opacity="0.4" d="M1034 657 H1110"/>
+                <path stroke-width="1.2" d="M1040 650 V638 H1108 V650"/>
+                <path stroke-width="0.8" opacity="0.6" d="M1098 650 V638 M1102 650 V638"/>
+                <path stroke-width="1.2" d="M1034 638 V627 H1110 V638 Z"/>
+                <path stroke-width="1" d="M1046 623 C1056 628 1086 628 1096 623 Z"/>
+                <path stroke-width="1.2" d="M1055 600 H1087 C1087 614 1081 622 1071 622 C1061 622 1055 614 1055 600 Z"/>
+                <path stroke-width="1" d="M1087 604 C1097 602 1096 615 1084 615"/>
+                <path class="steam" stroke-width="0.7" opacity="0.5" d="M1066 594 C1062 588 1070 584 1066 577 M1077 594 C1073 588 1081 584 1077 577"/>
+              </g>
+            </g>
+            <!-- A Russian blue cat, in watercolour, sitting on the mantel inside the window, paws on its line and tail over its edge -->
+            <image class="win-cat" href="assets/img/cat-russian-blue.webp" x="440" y="458" width="175" height="240" preserveAspectRatio="xMidYMax meet"/>
+            </svg>
           </div>
-          <p class="viewer-now" aria-live="polite"><i>Stacks of Wheat (End of Summer)</i>, 1890–91</p>
-
-          <div class="viewer-thumbs" role="group" aria-label="Choose a season">
-            <button type="button" aria-pressed="true"
-                    data-name="1-end-of-summer" data-w="1600" data-h="945"
-                    data-href="https://www.artic.edu/artworks/64818"
-                    data-title="Stacks of Wheat (End of Summer)"
-                    data-alt="Claude Monet, Stacks of Wheat (End of Summer): two wheat stacks casting long shadows across a field in low golden light.">
-              <img src="assets/img/monet-stacks-1-end-of-summer-thumb.jpg" width="240" height="142" alt="">
-              <span>Late summer</span>
-            </button>
-            <button type="button" aria-pressed="false"
-                    data-name="2-autumn" data-w="1600" data-h="1042"
-                    data-href="https://www.artic.edu/artworks/14624"
-                    data-title="Stacks of Wheat (End of Day, Autumn)"
-                    data-alt="Claude Monet, Stacks of Wheat (End of Day, Autumn): two wheat stacks in soft pinks and violets at sunset.">
-              <img src="assets/img/monet-stacks-2-autumn-thumb.jpg" width="240" height="156" alt="">
-              <span>Autumn</span>
-            </button>
-            <button type="button" aria-pressed="false"
-                    data-name="3-winter" data-w="1600" data-h="1126"
-                    data-href="https://www.artic.edu/artworks/111318"
-                    data-title="Stack of Wheat"
-                    data-alt="Claude Monet, Stack of Wheat: a single snow-dusted stack in a snowy field beneath low blue hills.">
-              <img src="assets/img/monet-stacks-3-winter-thumb.jpg" width="240" height="169" alt="">
-              <span>Winter</span>
-            </button>
-            <button type="button" aria-pressed="false"
-                    data-name="4-thaw" data-w="1600" data-h="1113"
-                    data-href="https://www.artic.edu/artworks/100191"
-                    data-title="Stack of Wheat (Thaw, Sunset)"
-                    data-alt="Claude Monet, Stack of Wheat (Thaw, Sunset): a lone stack in shadow on a thawing field, the last light on the horizon.">
-              <img src="assets/img/monet-stacks-4-thaw-thumb.jpg" width="240" height="167" alt="">
-              <span>Thaw</span>
-            </button>
-          </div>
-
-          <figcaption>
-            <p class="series-caption">The same field, one year. Something new each time, if one looks closely.</p>
-            <p class="series-credit">Claude Monet, four paintings of stacks of wheat, 1890–91. Art Institute of Chicago, public domain.</p>
+          <figcaption class="win-credit">
+            <span class="win-credit-line is-now" data-season="Late summer">Claude Monet, <i>Stacks of Wheat (End of Summer)</i>, detail, 1890–91. <a href="https://www.artic.edu/artworks/64818" target="_blank" rel="noopener">Art Institute of Chicago<span class="visually-hidden"> (opens in a new tab)</span></a><span class="win-credit-more">, public domain.</span></span>
+            <span class="win-credit-line" data-season="Autumn">Claude Monet, <i>Stacks of Wheat (End of Day, Autumn)</i>, detail, 1890–91. <a href="https://www.artic.edu/artworks/14624" target="_blank" rel="noopener">Art Institute of Chicago<span class="visually-hidden"> (opens in a new tab)</span></a><span class="win-credit-more">, public domain.</span></span>
+            <span class="win-credit-line" data-season="Winter">Claude Monet, <i>Stack of Wheat</i>, detail, 1890–91. <a href="https://www.artic.edu/artworks/111318" target="_blank" rel="noopener">Art Institute of Chicago<span class="visually-hidden"> (opens in a new tab)</span></a><span class="win-credit-more">, public domain.</span></span>
+            <span class="win-credit-line" data-season="Thaw">Claude Monet, <i>Stack of Wheat (Thaw, Sunset)</i>, detail, 1890–91. <a href="https://www.artic.edu/artworks/100191" target="_blank" rel="noopener">Art Institute of Chicago<span class="visually-hidden"> (opens in a new tab)</span></a><span class="win-credit-more">, public domain.</span></span>
           </figcaption>
         </figure>
-        <!-- Bridge from the paintings to How I work, in Nora's words -->
-        <p class="series-bridge">Monet painted the same field over and over, and never saw it the same way twice. So it is with risk: one field, many skies, each a possible climate future.</p>
+
+        <!-- The Monet passage: appears a line at a time as the seasons turn (assets/home.js).
+             Without motion, it stands as an ordinary paragraph -->
+        <div class="sky">
+          <h2 class="sky-line"><em>A habit</em> of looking.</h2>
+          <p class="sky-line">Monet painted the same field over and over,</p>
+          <p class="sky-line">and never saw it the same way twice.</p>
+          <p class="sky-line">So it is with risk: one field, many skies, each a possible <em>climate future.</em></p>
+        </div>
+
+        <div class="season" aria-hidden="true">
+          <span class="season-name">Late summer</span>
+          <span class="season-ticks"><i></i><i></i><i></i><i></i></span>
+        </div>
+
+        <!-- Only for the calm, still page: the four paintings, whole -->
+        <ul class="year">
+          <li>
+            <a href="https://www.artic.edu/artworks/64818" target="_blank" rel="noopener"><img src="assets/img/monet-stacks-1-end-of-summer-800.jpg" width="800" height="472" loading="lazy" alt="Claude Monet, Stacks of Wheat (End of Summer): two wheat stacks casting long shadows across a field in low golden light."><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <p>Late summer<br><i>Stacks of Wheat (End of Summer)</i></p>
+          </li>
+          <li>
+            <a href="https://www.artic.edu/artworks/14624" target="_blank" rel="noopener"><img src="assets/img/monet-stacks-2-autumn-800.jpg" width="800" height="521" loading="lazy" alt="Claude Monet, Stacks of Wheat (End of Day, Autumn): two wheat stacks in soft pinks and violets at sunset."><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <p>Autumn<br><i>Stacks of Wheat (End of Day, Autumn)</i></p>
+          </li>
+          <li>
+            <a href="https://www.artic.edu/artworks/111318" target="_blank" rel="noopener"><img src="assets/img/monet-stacks-3-winter-800.jpg" width="800" height="563" loading="lazy" alt="Claude Monet, Stack of Wheat: a single snow-dusted stack in a snowy field beneath low blue hills."><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <p>Winter<br><i>Stack of Wheat</i></p>
+          </li>
+          <li>
+            <a href="https://www.artic.edu/artworks/100191" target="_blank" rel="noopener"><img src="assets/img/monet-stacks-4-thaw-800.jpg" width="800" height="556" loading="lazy" alt="Claude Monet, Stack of Wheat (Thaw, Sunset): a lone stack in shadow on a thawing field, the last light on the horizon."><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <p>Thaw<br><i>Stack of Wheat (Thaw, Sunset)</i></p>
+          </li>
+        </ul>
+
+        <div class="guide">
+          <span class="guide-scroll" aria-hidden="true">Scroll <svg viewBox="0 0 10 20"><path d="M5 1V18M1 13.5L5 18.5L9 13.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <button class="guide-pause" type="button">Pause</button>
+          <a class="guide-skip" href="#about-title">Skip<span class="visually-hidden"> past the window</span></a>
+        </div>
+        <div class="wash" aria-hidden="true"></div>
       </section>
 
-      <!-- How I work: three principles, in Nora's words -->
-      <section class="section wrap" aria-labelledby="how-title">
-        <div class="panel-mint">
-          <h2 id="how-title" class="eyebrow">How I work</h2>
-          <div class="principles">
-            <div class="principle">
+      <!-- How I work: three principles, in Nora's words, on one thread (assets/home.js draws it).
+           Without motion, and on phones, a plain green section with the three in order -->
+      <div class="how-place">
+        <!-- About: the first thing in the green, before how I work. Five fields, each with its small
+             pencil sketch (drawn by assets/site.js as they come into view), in Nora's words.
+             "Read my story" opens the middle child and what I believe on the sheet (assets/sheet.js). -->
+        <section class="home-about" id="about" data-forest aria-labelledby="about-title">
+          <div class="home-about-head">
+            <p class="eyebrow">About</p>
+            <h2 id="about-title">Five fields, <em>one habit of mind</em>.</h2>
+            <p class="home-about-lede">Paths diverged, more than once, on the road less travelled. Yet every turning left the same lesson – to look more closely, at systems, at ideas, at people, and at what is owed to the world we share.</p>
+          </div>
+          <ol class="fields">
+            <li>
+              <p class="field-name">Medicine</p>
+              <p class="field-note">The smallest fault can bring a whole body down.</p>
+            </li>
+            <li>
+              <p class="field-name">English literature</p>
+              <p class="field-note">Ideas are plenty; the worthy ones wait for a patient eye.</p>
+            </li>
+            <li>
+              <p class="field-name">Advertising</p>
+              <p class="field-note">Move quickly, and never mistake the first idea for the best.</p>
+            </li>
+            <li>
+              <p class="field-name">Human resources</p>
+              <p class="field-note">Behind every figure, someone who shows up each morning.</p>
+            </li>
+            <li class="field-now" aria-current="step">
+              <p class="field-name">Sustainability risk<span class="visually-hidden"> (now)</span></p>
+              <p class="field-note">The planet does not need a saviour. We do.</p>
+            </li>
+          </ol>
+          <p class="home-about-more"><a href="#story">A little more <span aria-hidden="true">→</span></a></p>
+          <!-- While About rests on wider screens: a quiet prompt that scrolling on brings the next page -->
+          <p class="about-scroll" aria-hidden="true">Scroll <svg viewBox="0 0 10 20"><path d="M5 1V18M1 13.5L5 18.5L9 13.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        </section>
+
+      <section class="how" data-forest aria-labelledby="how-title">
+        <!-- Once the thread has drawn (wider screens): a quiet prompt that scrolling on lifts the blind -->
+        <p class="how-scroll" aria-hidden="true">Scroll <svg viewBox="0 0 10 20"><path d="M5 1V18M1 13.5L5 18.5L9 13.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+        <div class="how-head">
+          <p class="eyebrow">How I work</p>
+          <h2 id="how-title">Three habits, <em>one thread</em></h2>
+        </div>
+        <div class="habits">
+          <svg class="thread" aria-hidden="true" focusable="false"><g filter="url(#thread-cream)"><path class="thread-line" d=""/></g></svg>
+          <article class="habit">
+            <span class="habit-node" aria-hidden="true"></span>
+            <svg class="habit-sketch" viewBox="-70 -70 140 140" aria-hidden="true" focusable="false"><g filter="url(#pencil-cream)"><path class="habit-line" stroke-width="1.8" d="M27 -60 C32 -62 35 -57 33 -51 L-21 62 L22 -52 C23 -56 24 -59 27 -60 Z"/><ellipse class="habit-line" cx="27.5" cy="-51" rx="2" ry="6.5" stroke-width="1.1" transform="rotate(25 27.5 -51)"/><path class="habit-line" stroke-width="1.6" d="M27 -51 C40 -66 64 -52 55 -32 C47 -14 20 -22 14 -4 C9 12 32 22 46 10"/><path class="habit-line" stroke-width="1.6" d="M27 -51 C12 -66 -16 -64 -27 -47 C-36 -33 -20 -22 -29 -8 C-33 -2 -40 0 -46 -3"/><path class="habit-line" stroke-width="0.9" opacity="0.55" d="M22 -38 L-10 30"/></g></svg>
+            <div class="habit-text">
               <h3>In the details</h3>
               <p>The devil is in the details, and I have long kept him company. The smallest clue so often tells the whole story.</p>
             </div>
-            <div class="principle">
+          </article>
+          <article class="habit">
+            <span class="habit-node" aria-hidden="true"></span>
+            <svg class="habit-sketch" viewBox="-70 -70 140 140" aria-hidden="true" focusable="false"><g filter="url(#pencil-cream)"><path class="habit-line" stroke-width="2" d="M-62 30 L-24 -30 L8 14 L44 -36 L66 24"/><path class="habit-line" stroke-width="1.1" opacity="0.6" d="M-24 -30 L44 -36 M8 14 L66 24 M-62 30 L8 14"/><circle class="habit-line" cx="-62" cy="30" r="5.5" stroke-width="2"/><circle class="habit-line" cx="-24" cy="-30" r="5.5" stroke-width="2"/><circle class="habit-line" cx="8" cy="14" r="5.5" stroke-width="2"/><circle class="habit-line" cx="44" cy="-36" r="5.5" stroke-width="2"/><circle class="habit-line" cx="66" cy="24" r="5.5" stroke-width="2"/></g></svg>
+            <div class="habit-text">
               <h3>Connect the dots</h3>
               <p>Everything is connected, though seldom in plain sight. I look for the thread that runs between.</p>
             </div>
-            <div class="principle">
+          </article>
+          <article class="habit">
+            <span class="habit-node" aria-hidden="true"></span>
+            <svg class="habit-sketch" viewBox="-70 -70 140 140" aria-hidden="true" focusable="false"><g filter="url(#pencil-cream)"><path class="habit-line" stroke-width="1.8" d="M5 -4 C2 14 -6 38 -18 62 C-17 42 -14 20 -6 0 Z"/><path class="habit-line" stroke-width="1.8" d="M-5 -4 C-2 14 6 38 18 62 C17 42 14 20 6 0 Z"/><path class="habit-line" stroke-width="0.9" opacity="0.55" d="M3 2 C0 18 -6 36 -14 52"/><path class="habit-line" stroke-width="0.9" opacity="0.55" d="M-3 2 C0 18 6 36 14 52"/><path class="habit-line" stroke-width="1.8" d="M-5 0 C2 -10 9 -14 14 -22 C16 -26 12 -29 9 -26"/><path class="habit-line" stroke-width="1.8" d="M5 0 C-2 -10 -9 -14 -14 -22 C-16 -26 -12 -29 -9 -26"/><ellipse class="habit-line" cx="25" cy="-42" rx="12.5" ry="18.5" stroke-width="2" transform="rotate(28 25 -42)"/><ellipse class="habit-line" cx="25" cy="-42" rx="8.5" ry="14" stroke-width="1.1" transform="rotate(28 25 -42)" opacity="0.75"/><ellipse class="habit-line" cx="-25" cy="-42" rx="12.5" ry="18.5" stroke-width="2" transform="rotate(-28 -25 -42)"/><ellipse class="habit-line" cx="-25" cy="-42" rx="8.5" ry="14" stroke-width="1.1" transform="rotate(-28 -25 -42)" opacity="0.75"/><circle class="habit-line" cx="0" cy="-1" r="3.4" stroke-width="1.4"/><path class="habit-line" stroke-width="1.2" d="M14 -22 C18 -20 20 -16 17 -13 M-14 -22 C-18 -20 -20 -16 -17 -13"/></g></svg>
+            <div class="habit-text">
               <h3>Kill your darlings</h3>
               <p>I question everything, my own work most of all. Pride makes a poor architect; when the facts shift, I tear down the plan.</p>
             </div>
-          </div>
-          <a class="text-link" href="thinking.html">More on how I think <span aria-hidden="true">→</span></a>
+          </article>
         </div>
       </section>
+      </div>
 
-      <!-- A closer look: one featured case, Nora's choice (CASE-01, Plate I).
-           Summary: a short gist from that case's card (its description, with the opening "Yet" dropped). -->
-      <section class="band-forest" aria-labelledby="featured-title">
-        <div class="wrap band-inner featured">
-          <div class="featured-head">
-            <p class="eyebrow">A Closer Look</p>
-            <h2 id="featured-title">Making sustainability <span class="mark">a&nbsp;business agenda</span>, not a compliance checklist.</h2>
-          </div>
-          <div class="card-outline">
-            <p class="eyebrow">Plate I · Sustainability governance</p>
-            <p>A business that is not sustainable will not, in time, remain a business.</p>
-            <a class="button button-light" href="casefiles.html#case-01">Read the case<span class="visually-hidden"> about sustainability governance</span> <span aria-hidden="true">→</span></a>
-          </div>
+
+      <!-- From the library: three cases from A Closer Look, as three pencil books on a shelf.
+           Each line is one Nora has already approved for that case. assets/home.js turns the
+           list into books (covers drawn in pencil, one opened at a time); without it, the
+           three stand as plain entries. Each painting is named in its caption inside the book. -->
+      <section class="library" id="library" aria-labelledby="library-title">
+        <div class="library-head">
+          <!-- A window back into How I work: arriving from it, the page steps back out through this glass -->
+          <svg class="library-window" viewBox="0 0 120 160" aria-hidden="true" focusable="false">
+            <defs><clipPath id="lw-clip"><path d="M14 152 V60 A46 46 0 0 1 106 60 V152 Z"/></clipPath></defs>
+            <image class="lw-paint" href="assets/img/monet-field-1-end-of-summer-900.webp" x="-123.4" y="14" width="233.6" height="138" preserveAspectRatio="none" clip-path="url(#lw-clip)"/>
+            <path class="lw-glass" d="M14 152 V60 A46 46 0 0 1 106 60 V152 Z"/>
+            <g class="lw-sash" filter="url(#pencil-soft)">
+              <path d="M44 17 V152 M76 17 V152 M14 88 H106 M14 120 H106"/>
+            </g>
+            <g class="lw-frame" filter="url(#pencil-soft)">
+              <path d="M8 154 V60 A52 52 0 0 1 112 60 V154"/>
+              <path d="M11 154 V60 A49 49 0 0 1 109 60 V154" opacity=".5"/>
+              <path d="M14 152 V60 A46 46 0 0 1 106 60 V152 Z"/>
+              <path d="M2 154 H118 L116 160 H4 Z"/>
+            </g>
+          </svg>
+          <p class="eyebrow">A closer look</p>
+          <h2 id="library-title">From <em>the library</em></h2>
+          <p class="library-hint">Selected works, in greater detail.</p>
         </div>
+
+        <div class="library-shelf">
+          <ol class="volumes" aria-label="Four volumes">
+            <li class="volume" id="volume-1">
+              <div class="book">
+                <span class="book-ribbon" aria-hidden="true"></span>
+                <div class="book-page" id="volume-1-page">
+                  <figure class="book-plate" data-caption="Cliff Walk at Pourville. Claude Monet, 1882." style="--focus: 64% 42%; --zoom: 1.45"><img src="assets/img/plate-monet-cliff-walk-900.webp" width="900" height="722" alt="Detail of Claude Monet’s Cliff Walk at Pourville: two figures on a clifftop above the sea" loading="lazy" decoding="async"></figure>
+                  <p class="book-label">Plate I</p>
+                  <h3 class="book-title">Scenario analysis framework</h3>
+                  <p class="book-line">Resilience is now tested rather than assumed, across three climate futures.</p>
+                  <a class="book-link" href="#scenario">Read the case<span class="visually-hidden"> about the scenario analysis framework</span> <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </li>
+            <li class="volume" id="volume-2">
+              <div class="book">
+                <span class="book-ribbon" aria-hidden="true"></span>
+                <div class="book-page" id="volume-2-page">
+                  <figure class="book-plate" data-caption="The Houses of Parliament, Sunset. Claude Monet, 1903." style="--focus: 44% 42%; --zoom: 1.25"><img src="assets/img/plate-monet-parliament-900.webp" width="900" height="795" alt="Detail of Claude Monet’s The Houses of Parliament, Sunset: the towers of Parliament against a hazy evening sky over the Thames" loading="lazy" decoding="async"></figure>
+                  <p class="book-label">Plate II</p>
+                  <h3 class="book-title">Sustainability governance</h3>
+                  <p class="book-line">A business that is not sustainable will not, in time, remain a business.</p>
+                  <a class="book-link" href="#governance">Read the case<span class="visually-hidden"> about sustainability governance</span> <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </li>
+            <li class="volume" id="volume-3">
+              <div class="book">
+                <span class="book-ribbon" aria-hidden="true"></span>
+                <div class="book-page" id="volume-3-page">
+                  <figure class="book-plate" data-caption="Arrival of the Normandy Train, Gare Saint-Lazare. Claude Monet, 1877." style="--focus: 62% 58%; --zoom: 1.35"><img src="assets/img/plate-monet-normandy-train-900.webp" width="900" height="675" alt="Detail of Claude Monet’s Arrival of the Normandy Train, Gare Saint-Lazare: a steam engine arriving under the station roof" loading="lazy" decoding="async"></figure>
+                  <p class="book-label">Plate III</p>
+                  <h3 class="book-title">AI-assisted workflows</h3>
+                  <p class="book-line">The answer was not more hands, but a different kind of help.</p>
+                  <a class="book-link" href="#ai-workflows">Read the case<span class="visually-hidden"> about AI-assisted workflows</span> <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </li>
+            <li class="volume" id="volume-4">
+              <div class="book">
+                <span class="book-ribbon" aria-hidden="true"></span>
+                <div class="book-page" id="volume-4-page">
+                  <figure class="book-plate" data-caption="Water Lilies. Claude Monet, 1906." style="--focus: 55% 60%; --zoom: 1.3"><img src="assets/img/plate-monet-water-lilies-900.jpg" width="900" height="866" alt="Detail of Claude Monet’s Water Lilies: lily pads on a still pond, the sky and its clouds reflected upside down in the water" loading="lazy" decoding="async"></figure>
+                  <p class="book-label">Plate IV</p>
+                  <h3 class="book-title">Sustainability data controls</h3>
+                  <p class="book-line">A figure in a sustainability report rarely announces that it is wrong.</p>
+                  <a class="book-link" href="#data-controls">Read the case<span class="visually-hidden"> about sustainability data controls</span> <span aria-hidden="true">→</span></a>
+                </div>
+              </div>
+            </li>
+          </ol>
+          <svg class="ledge" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g filter="url(#pencil-soft)"><path class="ledge-line" d="M2 6 C250 5.2 520 6.8 998 5.6"/><path class="ledge-line" d="M14 12 C300 11.4 640 12.6 986 11.8" stroke-width=".8" opacity=".55"/></g></svg>
+          <div class="library-controls" hidden>
+            <button class="library-turn" type="button" data-turn="-1" aria-label="Previous volume"><svg viewBox="0 0 40 20" aria-hidden="true" focusable="false"><path d="M38 10 C26 10.6 14 9.6 4 10 M12 3 L3 10 L12 17"/></svg></button>
+            <span class="library-dots"></span>
+            <button class="library-turn" type="button" data-turn="1" aria-label="Next volume"><svg viewBox="0 0 40 20" aria-hidden="true" focusable="false"><path d="M2 10 C14 9.4 26 10.4 36 10 M28 3 L37 10 L28 17"/></svg></button>
+          </div>
+          <p class="visually-hidden" aria-live="polite" data-library-status></p>
+        </div>
+
       </section>
 
-      <!-- More work: an editorial index, two entries only. Plate numbers and titles match A Closer Look;
-           each teaser is a line from that case's card that says what the work did. -->
-      <section class="section wrap" aria-labelledby="more-title">
-        <h2 id="more-title" class="eyebrow">More work</h2>
-        <ol class="index-list">
-          <li>
-            <a href="casefiles.html#case-02">
-              <span class="index-meta">Plate II</span>
-              <span class="index-body">
-                <span class="index-title">AI-assisted workflows</span>
-                <span class="index-teaser">The answer was not more hands, but a different kind of help.</span>
-              </span>
-              <span class="index-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-          <li>
-            <a href="casefiles.html#case-03">
-              <span class="index-meta">Plate III</span>
-              <span class="index-body">
-                <span class="index-title">Scenario analysis framework</span>
-                <span class="index-teaser">Resilience is now tested rather than assumed, across three climate futures.</span>
-              </span>
-              <span class="index-arrow" aria-hidden="true">→</span>
-            </a>
-          </li>
-        </ol>
+      <!-- At Play: the toy chest, crammed with toys. The two that glow are games: choosing one lifts it
+           out of the chest, and it becomes the card for its game (assets/home.js, assets/sheet.js).
+           The games' own pictures, and the note on use, wait on the cards. -->
+      <section class="playroom" id="at-play" aria-labelledby="play-title">
+        <div class="playroom-head">
+          <p class="eyebrow">At Play</p>
+          <h2 id="play-title">Some lessons are <em>best learnt at play</em>.</h2>
+          <p class="playroom-lede">Small games about large problems. Some ideas make more sense once you have had a go at them yourself.</p>
+        </div>
+        <svg class="toy-chest" viewBox="0 30 600 300" role="group" aria-label="A wooden toy chest, its lid thrown back, crammed with toys: a teddy bear, a drum and a stack of wooden blocks. Two of them, glowing softly, are games: a young mangrove in a pot, Mangrove Rush, and a sailing boat, Beach Cleanup.">
+          <defs>
+            <radialGradient id="toy-glow"><stop offset="0" stop-color="#F3C46B" stop-opacity="0.42"/><stop offset="0.45" stop-color="#F3C46B" stop-opacity="0.16"/><stop offset="1" stop-color="#F3C46B" stop-opacity="0"/></radialGradient>
+            <clipPath id="chest-lid-in"><path d="M158 82 H442 V172 H158 Z"/></clipPath>
+            <clipPath id="chest-front"><path d="M134 190 H466 V296 H134 Z"/></clipPath>
+            <clipPath id="chest-floor"><ellipse cx="300" cy="312" rx="190" ry="9"/></clipPath>
+          </defs>
+          <g class="chest-line" filter="url(#pencil-soft)">
+            <path d="M20 310 H580" stroke-width="1.2"/>
+            <path d="M30 316 H570" stroke-width="0.6" opacity=".4"/>
+            <g clip-path="url(#chest-floor)"><line x1="99.8" y1="300" x2="89.8" y2="320" stroke-width="0.47" opacity="0.32"/><line x1="102.5" y1="300" x2="92.5" y2="320" stroke-width="0.61" opacity="0.27"/><line x1="105.5" y1="300" x2="95.5" y2="320" stroke-width="0.60" opacity="0.22"/><line x1="108.9" y1="300" x2="98.9" y2="320" stroke-width="0.45" opacity="0.23"/><line x1="111.9" y1="300" x2="101.9" y2="320" stroke-width="0.72" opacity="0.23"/><line x1="114.7" y1="300" x2="104.7" y2="320" stroke-width="0.65" opacity="0.38"/><line x1="118.1" y1="300" x2="108.1" y2="320" stroke-width="0.56" opacity="0.38"/><line x1="120.5" y1="300" x2="110.5" y2="320" stroke-width="0.73" opacity="0.26"/><line x1="123.6" y1="300" x2="113.6" y2="320" stroke-width="0.46" opacity="0.26"/><line x1="127.4" y1="300" x2="117.4" y2="320" stroke-width="0.49" opacity="0.31"/><line x1="130.2" y1="300" x2="120.2" y2="320" stroke-width="0.55" opacity="0.31"/><line x1="132.5" y1="300" x2="122.5" y2="320" stroke-width="0.44" opacity="0.25"/><line x1="136.2" y1="300" x2="126.2" y2="320" stroke-width="0.57" opacity="0.26"/><line x1="139.1" y1="300" x2="129.1" y2="320" stroke-width="0.58" opacity="0.26"/><line x1="142.4" y1="300" x2="132.4" y2="320" stroke-width="0.67" opacity="0.25"/><line x1="145.1" y1="300" x2="135.1" y2="320" stroke-width="0.61" opacity="0.36"/><line x1="148.3" y1="300" x2="138.3" y2="320" stroke-width="0.52" opacity="0.38"/><line x1="150.5" y1="300" x2="140.5" y2="320" stroke-width="0.57" opacity="0.34"/><line x1="153.6" y1="300" x2="143.6" y2="320" stroke-width="0.60" opacity="0.22"/><line x1="157.2" y1="300" x2="147.2" y2="320" stroke-width="0.70" opacity="0.31"/><line x1="160.5" y1="300" x2="150.5" y2="320" stroke-width="0.53" opacity="0.33"/><line x1="163.1" y1="300" x2="153.1" y2="320" stroke-width="0.63" opacity="0.29"/><line x1="166.4" y1="300" x2="156.4" y2="320" stroke-width="0.76" opacity="0.29"/><line x1="169.2" y1="300" x2="159.2" y2="320" stroke-width="0.44" opacity="0.33"/><line x1="172.2" y1="300" x2="162.2" y2="320" stroke-width="0.78" opacity="0.35"/><line x1="174.7" y1="300" x2="164.7" y2="320" stroke-width="0.56" opacity="0.33"/><line x1="177.4" y1="300" x2="167.4" y2="320" stroke-width="0.59" opacity="0.24"/><line x1="180.5" y1="300" x2="170.5" y2="320" stroke-width="0.44" opacity="0.34"/><line x1="183.6" y1="300" x2="173.6" y2="320" stroke-width="0.51" opacity="0.28"/><line x1="187.4" y1="300" x2="177.4" y2="320" stroke-width="0.45" opacity="0.29"/><line x1="190.1" y1="300" x2="180.1" y2="320" stroke-width="0.74" opacity="0.35"/><line x1="193.4" y1="300" x2="183.4" y2="320" stroke-width="0.52" opacity="0.28"/><line x1="195.8" y1="300" x2="185.8" y2="320" stroke-width="0.74" opacity="0.38"/><line x1="198.6" y1="300" x2="188.6" y2="320" stroke-width="0.48" opacity="0.25"/><line x1="201.7" y1="300" x2="191.7" y2="320" stroke-width="0.59" opacity="0.31"/><line x1="204.7" y1="300" x2="194.7" y2="320" stroke-width="0.42" opacity="0.28"/><line x1="207.8" y1="300" x2="197.8" y2="320" stroke-width="0.62" opacity="0.38"/><line x1="211.2" y1="300" x2="201.2" y2="320" stroke-width="0.61" opacity="0.32"/><line x1="214.2" y1="300" x2="204.2" y2="320" stroke-width="0.44" opacity="0.37"/><line x1="217.3" y1="300" x2="207.3" y2="320" stroke-width="0.73" opacity="0.35"/><line x1="219.9" y1="300" x2="209.9" y2="320" stroke-width="0.56" opacity="0.23"/><line x1="223.2" y1="300" x2="213.2" y2="320" stroke-width="0.44" opacity="0.22"/><line x1="225.7" y1="300" x2="215.7" y2="320" stroke-width="0.48" opacity="0.27"/><line x1="228.5" y1="300" x2="218.5" y2="320" stroke-width="0.42" opacity="0.24"/><line x1="231.5" y1="300" x2="221.5" y2="320" stroke-width="0.55" opacity="0.21"/><line x1="235.4" y1="300" x2="225.4" y2="320" stroke-width="0.64" opacity="0.24"/><line x1="237.7" y1="300" x2="227.7" y2="320" stroke-width="0.55" opacity="0.27"/><line x1="240.5" y1="300" x2="230.5" y2="320" stroke-width="0.73" opacity="0.38"/><line x1="244.0" y1="300" x2="234.0" y2="320" stroke-width="0.59" opacity="0.23"/><line x1="246.5" y1="300" x2="236.5" y2="320" stroke-width="0.54" opacity="0.26"/><line x1="250.4" y1="300" x2="240.4" y2="320" stroke-width="0.48" opacity="0.21"/><line x1="253.5" y1="300" x2="243.5" y2="320" stroke-width="0.61" opacity="0.24"/><line x1="256.1" y1="300" x2="246.1" y2="320" stroke-width="0.43" opacity="0.30"/><line x1="259.6" y1="300" x2="249.6" y2="320" stroke-width="0.73" opacity="0.33"/><line x1="261.7" y1="300" x2="251.7" y2="320" stroke-width="0.55" opacity="0.24"/><line x1="265.3" y1="300" x2="255.3" y2="320" stroke-width="0.61" opacity="0.35"/><line x1="267.8" y1="300" x2="257.8" y2="320" stroke-width="0.50" opacity="0.35"/><line x1="271.6" y1="300" x2="261.6" y2="320" stroke-width="0.73" opacity="0.35"/><line x1="274.4" y1="300" x2="264.4" y2="320" stroke-width="0.69" opacity="0.25"/><line x1="277.0" y1="300" x2="267.0" y2="320" stroke-width="0.55" opacity="0.22"/><line x1="279.4" y1="300" x2="269.4" y2="320" stroke-width="0.52" opacity="0.26"/><line x1="283.2" y1="300" x2="273.2" y2="320" stroke-width="0.76" opacity="0.29"/><line x1="286.5" y1="300" x2="276.5" y2="320" stroke-width="0.78" opacity="0.38"/><line x1="288.8" y1="300" x2="278.8" y2="320" stroke-width="0.50" opacity="0.25"/><line x1="291.6" y1="300" x2="281.6" y2="320" stroke-width="0.49" opacity="0.32"/><line x1="295.5" y1="300" x2="285.5" y2="320" stroke-width="0.72" opacity="0.29"/><line x1="298.2" y1="300" x2="288.2" y2="320" stroke-width="0.71" opacity="0.22"/><line x1="301.2" y1="300" x2="291.2" y2="320" stroke-width="0.75" opacity="0.35"/><line x1="304.3" y1="300" x2="294.3" y2="320" stroke-width="0.59" opacity="0.24"/><line x1="307.3" y1="300" x2="297.3" y2="320" stroke-width="0.54" opacity="0.35"/><line x1="310.6" y1="300" x2="300.6" y2="320" stroke-width="0.56" opacity="0.28"/><line x1="313.5" y1="300" x2="303.5" y2="320" stroke-width="0.68" opacity="0.24"/><line x1="315.6" y1="300" x2="305.6" y2="320" stroke-width="0.47" opacity="0.37"/><line x1="319.4" y1="300" x2="309.4" y2="320" stroke-width="0.47" opacity="0.35"/><line x1="322.6" y1="300" x2="312.6" y2="320" stroke-width="0.66" opacity="0.27"/><line x1="325.1" y1="300" x2="315.1" y2="320" stroke-width="0.47" opacity="0.21"/><line x1="328.6" y1="300" x2="318.6" y2="320" stroke-width="0.65" opacity="0.30"/><line x1="331.5" y1="300" x2="321.5" y2="320" stroke-width="0.58" opacity="0.36"/><line x1="334.4" y1="300" x2="324.4" y2="320" stroke-width="0.50" opacity="0.25"/><line x1="336.8" y1="300" x2="326.8" y2="320" stroke-width="0.51" opacity="0.31"/><line x1="339.7" y1="300" x2="329.7" y2="320" stroke-width="0.57" opacity="0.23"/><line x1="343.5" y1="300" x2="333.5" y2="320" stroke-width="0.55" opacity="0.29"/><line x1="346.1" y1="300" x2="336.1" y2="320" stroke-width="0.75" opacity="0.28"/><line x1="349.5" y1="300" x2="339.5" y2="320" stroke-width="0.60" opacity="0.30"/><line x1="352.0" y1="300" x2="342.0" y2="320" stroke-width="0.43" opacity="0.29"/><line x1="354.6" y1="300" x2="344.6" y2="320" stroke-width="0.42" opacity="0.35"/><line x1="357.6" y1="300" x2="347.6" y2="320" stroke-width="0.59" opacity="0.34"/><line x1="361.1" y1="300" x2="351.1" y2="320" stroke-width="0.54" opacity="0.30"/><line x1="364.1" y1="300" x2="354.1" y2="320" stroke-width="0.70" opacity="0.23"/><line x1="367.1" y1="300" x2="357.1" y2="320" stroke-width="0.51" opacity="0.26"/><line x1="370.3" y1="300" x2="360.3" y2="320" stroke-width="0.60" opacity="0.31"/><line x1="373.3" y1="300" x2="363.3" y2="320" stroke-width="0.75" opacity="0.29"/><line x1="376.1" y1="300" x2="366.1" y2="320" stroke-width="0.60" opacity="0.30"/><line x1="379.2" y1="300" x2="369.2" y2="320" stroke-width="0.58" opacity="0.30"/><line x1="382.0" y1="300" x2="372.0" y2="320" stroke-width="0.76" opacity="0.33"/><line x1="385.5" y1="300" x2="375.5" y2="320" stroke-width="0.76" opacity="0.26"/><line x1="388.1" y1="300" x2="378.1" y2="320" stroke-width="0.76" opacity="0.36"/><line x1="390.6" y1="300" x2="380.6" y2="320" stroke-width="0.46" opacity="0.29"/><line x1="393.5" y1="300" x2="383.5" y2="320" stroke-width="0.51" opacity="0.22"/><line x1="397.2" y1="300" x2="387.2" y2="320" stroke-width="0.70" opacity="0.37"/><line x1="399.6" y1="300" x2="389.6" y2="320" stroke-width="0.68" opacity="0.33"/><line x1="402.6" y1="300" x2="392.6" y2="320" stroke-width="0.74" opacity="0.38"/><line x1="405.7" y1="300" x2="395.7" y2="320" stroke-width="0.76" opacity="0.28"/><line x1="409.0" y1="300" x2="399.0" y2="320" stroke-width="0.78" opacity="0.36"/><line x1="411.6" y1="300" x2="401.6" y2="320" stroke-width="0.58" opacity="0.30"/><line x1="414.8" y1="300" x2="404.8" y2="320" stroke-width="0.49" opacity="0.27"/><line x1="418.3" y1="300" x2="408.3" y2="320" stroke-width="0.43" opacity="0.31"/><line x1="420.9" y1="300" x2="410.9" y2="320" stroke-width="0.43" opacity="0.27"/><line x1="424.1" y1="300" x2="414.1" y2="320" stroke-width="0.60" opacity="0.22"/><line x1="427.6" y1="300" x2="417.6" y2="320" stroke-width="0.70" opacity="0.38"/><line x1="429.5" y1="300" x2="419.5" y2="320" stroke-width="0.52" opacity="0.22"/><line x1="433.3" y1="300" x2="423.3" y2="320" stroke-width="0.52" opacity="0.23"/><line x1="435.9" y1="300" x2="425.9" y2="320" stroke-width="0.75" opacity="0.35"/><line x1="438.7" y1="300" x2="428.7" y2="320" stroke-width="0.47" opacity="0.37"/><line x1="442.1" y1="300" x2="432.1" y2="320" stroke-width="0.67" opacity="0.23"/><line x1="444.5" y1="300" x2="434.5" y2="320" stroke-width="0.67" opacity="0.28"/><line x1="447.5" y1="300" x2="437.5" y2="320" stroke-width="0.76" opacity="0.32"/><line x1="451.4" y1="300" x2="441.4" y2="320" stroke-width="0.45" opacity="0.36"/><line x1="453.5" y1="300" x2="443.5" y2="320" stroke-width="0.73" opacity="0.29"/><line x1="456.8" y1="300" x2="446.8" y2="320" stroke-width="0.62" opacity="0.37"/><line x1="459.7" y1="300" x2="449.7" y2="320" stroke-width="0.47" opacity="0.30"/><line x1="462.7" y1="300" x2="452.7" y2="320" stroke-width="0.46" opacity="0.24"/><line x1="465.5" y1="300" x2="455.5" y2="320" stroke-width="0.49" opacity="0.26"/><line x1="468.8" y1="300" x2="458.8" y2="320" stroke-width="0.69" opacity="0.26"/><line x1="472.0" y1="300" x2="462.0" y2="320" stroke-width="0.48" opacity="0.27"/><line x1="474.4" y1="300" x2="464.4" y2="320" stroke-width="0.51" opacity="0.21"/><line x1="478.3" y1="300" x2="468.3" y2="320" stroke-width="0.62" opacity="0.24"/><line x1="481.0" y1="300" x2="471.0" y2="320" stroke-width="0.76" opacity="0.23"/><line x1="484.4" y1="300" x2="474.4" y2="320" stroke-width="0.58" opacity="0.30"/><line x1="487.4" y1="300" x2="477.4" y2="320" stroke-width="0.56" opacity="0.30"/><line x1="490.2" y1="300" x2="480.2" y2="320" stroke-width="0.77" opacity="0.27"/><line x1="493.4" y1="300" x2="483.4" y2="320" stroke-width="0.67" opacity="0.32"/><line x1="495.9" y1="300" x2="485.9" y2="320" stroke-width="0.55" opacity="0.22"/><line x1="498.6" y1="300" x2="488.6" y2="320" stroke-width="0.45" opacity="0.34"/><line x1="501.7" y1="300" x2="491.7" y2="320" stroke-width="0.48" opacity="0.22"/><line x1="505.4" y1="300" x2="495.4" y2="320" stroke-width="0.73" opacity="0.33"/><line x1="507.7" y1="300" x2="497.7" y2="320" stroke-width="0.51" opacity="0.26"/><line x1="511.0" y1="300" x2="501.0" y2="320" stroke-width="0.48" opacity="0.29"/><line x1="513.7" y1="300" x2="503.7" y2="320" stroke-width="0.77" opacity="0.38"/><line x1="517.1" y1="300" x2="507.1" y2="320" stroke-width="0.51" opacity="0.38"/></g>
+            <!-- the lid, thrown back, its inside in shadow -->
+            <path class="chest-paper" d="M140 186 V64 H460 V186" stroke-width="1.3"/>
+            <path d="M140 72 H460" stroke-width="0.6" opacity=".4"/>
+            <path d="M158 82 H442 V172 H158 Z" stroke-width="0.8" opacity=".5"/>
+            <g clip-path="url(#chest-lid-in)"><line x1="139.8" y1="82" x2="109.8" y2="172" stroke-width="0.55" opacity="0.17"/><line x1="144.4" y1="82" x2="114.4" y2="172" stroke-width="0.59" opacity="0.24"/><line x1="148.6" y1="82" x2="118.6" y2="172" stroke-width="0.60" opacity="0.17"/><line x1="153.2" y1="82" x2="123.2" y2="172" stroke-width="0.45" opacity="0.22"/><line x1="157.5" y1="82" x2="127.5" y2="172" stroke-width="0.43" opacity="0.21"/><line x1="162.2" y1="82" x2="132.2" y2="172" stroke-width="0.63" opacity="0.24"/><line x1="167.3" y1="82" x2="137.3" y2="172" stroke-width="0.66" opacity="0.27"/><line x1="172.0" y1="82" x2="142.0" y2="172" stroke-width="0.56" opacity="0.21"/><line x1="176.6" y1="82" x2="146.6" y2="172" stroke-width="0.47" opacity="0.27"/><line x1="180.7" y1="82" x2="150.7" y2="172" stroke-width="0.44" opacity="0.28"/><line x1="185.5" y1="82" x2="155.5" y2="172" stroke-width="0.65" opacity="0.27"/><line x1="189.9" y1="82" x2="159.9" y2="172" stroke-width="0.47" opacity="0.24"/><line x1="194.0" y1="82" x2="164.0" y2="172" stroke-width="0.72" opacity="0.28"/><line x1="198.9" y1="82" x2="168.9" y2="172" stroke-width="0.63" opacity="0.29"/><line x1="203.2" y1="82" x2="173.2" y2="172" stroke-width="0.67" opacity="0.20"/><line x1="206.9" y1="82" x2="176.9" y2="172" stroke-width="0.47" opacity="0.22"/><line x1="211.5" y1="82" x2="181.5" y2="172" stroke-width="0.72" opacity="0.25"/><line x1="216.7" y1="82" x2="186.7" y2="172" stroke-width="0.65" opacity="0.26"/><line x1="221.0" y1="82" x2="191.0" y2="172" stroke-width="0.42" opacity="0.28"/><line x1="225.8" y1="82" x2="195.8" y2="172" stroke-width="0.60" opacity="0.24"/><line x1="230.2" y1="82" x2="200.2" y2="172" stroke-width="0.44" opacity="0.27"/><line x1="234.2" y1="82" x2="204.2" y2="172" stroke-width="0.45" opacity="0.21"/><line x1="239.3" y1="82" x2="209.3" y2="172" stroke-width="0.49" opacity="0.27"/><line x1="244.1" y1="82" x2="214.1" y2="172" stroke-width="0.60" opacity="0.22"/><line x1="248.0" y1="82" x2="218.0" y2="172" stroke-width="0.67" opacity="0.28"/><line x1="252.6" y1="82" x2="222.6" y2="172" stroke-width="0.65" opacity="0.18"/><line x1="256.6" y1="82" x2="226.6" y2="172" stroke-width="0.51" opacity="0.27"/><line x1="261.3" y1="82" x2="231.3" y2="172" stroke-width="0.62" opacity="0.17"/><line x1="265.5" y1="82" x2="235.5" y2="172" stroke-width="0.52" opacity="0.26"/><line x1="270.7" y1="82" x2="240.7" y2="172" stroke-width="0.66" opacity="0.21"/><line x1="275.0" y1="82" x2="245.0" y2="172" stroke-width="0.59" opacity="0.23"/><line x1="279.0" y1="82" x2="249.0" y2="172" stroke-width="0.74" opacity="0.20"/><line x1="284.6" y1="82" x2="254.6" y2="172" stroke-width="0.76" opacity="0.17"/><line x1="288.5" y1="82" x2="258.5" y2="172" stroke-width="0.72" opacity="0.30"/><line x1="292.9" y1="82" x2="262.9" y2="172" stroke-width="0.52" opacity="0.20"/><line x1="298.0" y1="82" x2="268.0" y2="172" stroke-width="0.50" opacity="0.25"/><line x1="301.6" y1="82" x2="271.6" y2="172" stroke-width="0.61" opacity="0.30"/><line x1="306.1" y1="82" x2="276.1" y2="172" stroke-width="0.72" opacity="0.24"/><line x1="311.5" y1="82" x2="281.5" y2="172" stroke-width="0.67" opacity="0.20"/><line x1="316.0" y1="82" x2="286.0" y2="172" stroke-width="0.60" opacity="0.17"/><line x1="319.4" y1="82" x2="289.4" y2="172" stroke-width="0.60" opacity="0.23"/><line x1="324.3" y1="82" x2="294.3" y2="172" stroke-width="0.47" opacity="0.22"/><line x1="328.8" y1="82" x2="298.8" y2="172" stroke-width="0.72" opacity="0.17"/><line x1="333.8" y1="82" x2="303.8" y2="172" stroke-width="0.72" opacity="0.18"/><line x1="338.5" y1="82" x2="308.5" y2="172" stroke-width="0.68" opacity="0.29"/><line x1="342.2" y1="82" x2="312.2" y2="172" stroke-width="0.55" opacity="0.22"/><line x1="347.6" y1="82" x2="317.6" y2="172" stroke-width="0.63" opacity="0.22"/><line x1="351.4" y1="82" x2="321.4" y2="172" stroke-width="0.52" opacity="0.17"/><line x1="355.5" y1="82" x2="325.5" y2="172" stroke-width="0.72" opacity="0.21"/><line x1="361.0" y1="82" x2="331.0" y2="172" stroke-width="0.51" opacity="0.21"/><line x1="365.0" y1="82" x2="335.0" y2="172" stroke-width="0.49" opacity="0.22"/><line x1="370.0" y1="82" x2="340.0" y2="172" stroke-width="0.74" opacity="0.28"/><line x1="374.2" y1="82" x2="344.2" y2="172" stroke-width="0.75" opacity="0.30"/><line x1="378.6" y1="82" x2="348.6" y2="172" stroke-width="0.68" opacity="0.17"/><line x1="383.3" y1="82" x2="353.3" y2="172" stroke-width="0.58" opacity="0.27"/><line x1="387.7" y1="82" x2="357.7" y2="172" stroke-width="0.52" opacity="0.17"/><line x1="392.5" y1="82" x2="362.5" y2="172" stroke-width="0.47" opacity="0.23"/><line x1="396.3" y1="82" x2="366.3" y2="172" stroke-width="0.53" opacity="0.27"/><line x1="401.6" y1="82" x2="371.6" y2="172" stroke-width="0.51" opacity="0.26"/><line x1="405.3" y1="82" x2="375.3" y2="172" stroke-width="0.62" opacity="0.22"/><line x1="409.6" y1="82" x2="379.6" y2="172" stroke-width="0.48" opacity="0.20"/><line x1="415.0" y1="82" x2="385.0" y2="172" stroke-width="0.60" opacity="0.20"/><line x1="419.5" y1="82" x2="389.5" y2="172" stroke-width="0.78" opacity="0.23"/><line x1="423.1" y1="82" x2="393.1" y2="172" stroke-width="0.49" opacity="0.18"/><line x1="427.8" y1="82" x2="397.8" y2="172" stroke-width="0.45" opacity="0.20"/><line x1="432.2" y1="82" x2="402.2" y2="172" stroke-width="0.63" opacity="0.29"/><line x1="437.3" y1="82" x2="407.3" y2="172" stroke-width="0.57" opacity="0.23"/><line x1="441.5" y1="82" x2="411.5" y2="172" stroke-width="0.56" opacity="0.22"/><line x1="445.5" y1="82" x2="415.5" y2="172" stroke-width="0.52" opacity="0.30"/><line x1="450.1" y1="82" x2="420.1" y2="172" stroke-width="0.60" opacity="0.26"/><line x1="455.4" y1="82" x2="425.4" y2="172" stroke-width="0.50" opacity="0.21"/><line x1="459.2" y1="82" x2="429.2" y2="172" stroke-width="0.56" opacity="0.23"/><line x1="464.5" y1="82" x2="434.5" y2="172" stroke-width="0.73" opacity="0.29"/><line x1="467.9" y1="82" x2="437.9" y2="172" stroke-width="0.43" opacity="0.27"/></g>
+            <path d="M176 176 H196 V188 H176 Z M404 176 H424 V188 H404 Z" stroke-width="0.8"/>
+            <!-- a ball and a spinning top on the floor -->
+            <path class="chest-paper" d="M92 294 m-16 0 a16 16 0 1 0 32 0 a16 16 0 1 0 -32 0" stroke-width="1"/>
+            <path d="M77 290 C86 298 100 298 107 290" stroke-width="0.7" opacity=".7"/>
+            <path class="chest-paper" d="M520 310 L504 284 C506 272 534 272 536 284 Z" stroke-width="1"/>
+            <path d="M520 272 V260 M508 286 C514 290 526 290 532 286" stroke-width="0.9"/>
+          </g>
+          <!-- the toys that are only toys, crammed in at the back -->
+          <g class="chest-line" filter="url(#pencil-soft)">
+            <!-- a drum, leaning -->
+            <g transform="translate(300 182) scale(0.78) rotate(-9) translate(-300 -168)">
+              <path class="chest-paper" d="M276 140 V190 H324 V140" stroke-width="1"/>
+              <path class="chest-paper" d="M276 140 m0 0 a24 7 0 1 0 48 0 a24 7 0 1 0 -48 0" stroke-width="1"/>
+              <path d="M276 150 L288 186 L300 150 L312 186 L324 150" stroke-width="0.7" opacity=".7"/>
+              <path d="M300 133 L318 112 M304 135 L330 120" stroke-width="1"/>
+              <path d="M318 112 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M330 120 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0" stroke-width="0.8"/>
+            </g>
+            <!-- a teddy bear, its arm over the rim -->
+            <g transform="rotate(8 178 160)">
+              <path class="chest-paper" d="M150 190 C148 168 160 154 178 154 C196 154 208 168 206 190 Z" stroke-width="1"/>
+              <path class="chest-paper" d="M178 152 m-20 0 a20 18 0 1 0 40 0 a20 18 0 1 0 -40 0" stroke-width="1.1"/>
+              <path class="chest-paper" d="M162 138 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0 M194 138 m-7 0 a7 7 0 1 0 14 0 a7 7 0 1 0 -14 0" stroke-width="1"/>
+              <path d="M162 138 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 M194 138 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" stroke-width="0.6" opacity=".7"/>
+              <path class="chest-paper" d="M178 160 m-8 0 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0" stroke-width="0.9"/>
+              <path d="M176 158 C177 157 179 157 180 158 M178 160 V163 M175 164 C177 166 179 166 181 164" stroke-width="0.8"/>
+              <path d="M170 148 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0 M186 148 m-1.4 0 a1.4 1.4 0 1 0 2.8 0 a1.4 1.4 0 1 0 -2.8 0" stroke-width="1.2"/>
+              <path class="chest-paper" d="M150 176 C140 178 134 184 136 192 C142 194 152 190 158 184" stroke-width="1"/>
+            </g>
+            <!-- wooden blocks, tumbled -->
+            <g transform="rotate(-12 440 170)">
+              <path class="chest-paper" d="M424 160 H450 V186 H424 Z" stroke-width="1"/>
+              <text class="chest-letter" x="437" y="179" text-anchor="middle">A</text>
+            </g>
+            <g transform="rotate(14 448 140)">
+              <path class="chest-paper" d="M436 128 H460 V152 H436 Z" stroke-width="1"/>
+              <text class="chest-letter" x="448" y="146" text-anchor="middle">B</text>
+            </g>
+          </g>
+          <!-- Mangrove Rush: a young mangrove on its roots, in a pot, tipped against the drum -->
+          <a class="toy" href="#mangrove-rush" aria-label="Mangrove Rush">
+            <g class="toy-hover"><g class="toy-lift">
+              <circle class="toy-glow" cx="244" cy="128" r="62" fill="url(#toy-glow)"/>
+              <g class="chest-line" filter="url(#pencil-soft)" transform="rotate(-10 244 190)">
+                <path class="chest-paper" d="M212 200 L220 162 H268 L276 200 Z" stroke-width="1.1"/>
+                <path d="M216 162 H272" stroke-width="1.5"/>
+                <path d="M240 162 C239 150 240 138 241 124 M248 162 C248 150 247 138 247 124" stroke-width="1"/>
+                <path d="M241 146 C230 148 226 156 224 162 M241 152 C235 155 233 159 232 162 M247 146 C258 148 262 156 264 162 M247 152 C253 155 255 159 256 162" stroke-width="0.85"/>
+                <path class="chest-paper" d="M222 116 C214 106 226 94 238 100 C242 88 262 88 264 100 C276 94 286 106 278 116 C286 124 276 134 266 130 C260 140 238 140 234 132 C222 138 212 126 222 116 Z" stroke-width="1"/>
+                <path d="M236 116 C242 112 250 112 256 116 M244 106 C248 104 254 106 256 110" stroke-width="0.6" opacity=".55"/>
+              </g>
+            </g></g>
+          </a>
+          <!-- Beach Cleanup: a sailing boat, listing to one side -->
+          <a class="toy" href="#beach-cleanup" aria-label="Beach Cleanup">
+            <g class="toy-hover"><g class="toy-lift">
+              <circle class="toy-glow" cx="364" cy="130" r="64" fill="url(#toy-glow)"/>
+              <g class="chest-line" filter="url(#pencil-soft)" transform="rotate(9 362 190)">
+                <path class="chest-paper" d="M362 88 L362 160 L406 160 Z" stroke-width="1.1"/>
+                <path class="chest-paper" d="M357 98 L326 160 H357 Z" stroke-width="1"/>
+                <path d="M360 166 V82 M360 82 L373 78 L360 74" stroke-width="1"/>
+                <path class="chest-paper" d="M306 166 H416 L400 198 H322 Z" stroke-width="1.2"/>
+                <path d="M314 176 H408" stroke-width="0.6" opacity=".5"/>
+              </g>
+            </g></g>
+          </a>
+          <!-- the chest itself, in front of the toys, shaded below its rim and down its right side -->
+          <g class="chest-line" filter="url(#pencil-soft)">
+            <path class="chest-paper" d="M134 190 H466 V296 H134 Z" stroke-width="1.4"/>
+            <g clip-path="url(#chest-front)"><line x1="130.5" y1="192" x2="122.5" y2="206" stroke-width="0.59" opacity="0.45"/><line x1="132.0" y1="192" x2="124.0" y2="206" stroke-width="0.56" opacity="0.53"/><line x1="135.6" y1="192" x2="127.6" y2="206" stroke-width="0.73" opacity="0.54"/><line x1="137.5" y1="192" x2="129.5" y2="206" stroke-width="0.46" opacity="0.34"/><line x1="140.4" y1="192" x2="132.4" y2="206" stroke-width="0.67" opacity="0.54"/><line x1="143.3" y1="192" x2="135.3" y2="206" stroke-width="0.65" opacity="0.49"/><line x1="145.5" y1="192" x2="137.5" y2="206" stroke-width="0.62" opacity="0.31"/><line x1="148.5" y1="192" x2="140.5" y2="206" stroke-width="0.50" opacity="0.53"/><line x1="151.0" y1="192" x2="143.0" y2="206" stroke-width="0.53" opacity="0.33"/><line x1="153.1" y1="192" x2="145.1" y2="206" stroke-width="0.65" opacity="0.47"/><line x1="155.5" y1="192" x2="147.5" y2="206" stroke-width="0.45" opacity="0.43"/><line x1="158.7" y1="192" x2="150.7" y2="206" stroke-width="0.56" opacity="0.36"/><line x1="161.3" y1="192" x2="153.3" y2="206" stroke-width="0.42" opacity="0.38"/><line x1="163.8" y1="192" x2="155.8" y2="206" stroke-width="0.77" opacity="0.46"/><line x1="166.9" y1="192" x2="158.9" y2="206" stroke-width="0.59" opacity="0.36"/><line x1="168.7" y1="192" x2="160.7" y2="206" stroke-width="0.77" opacity="0.48"/><line x1="171.4" y1="192" x2="163.4" y2="206" stroke-width="0.43" opacity="0.42"/><line x1="174.4" y1="192" x2="166.4" y2="206" stroke-width="0.57" opacity="0.36"/><line x1="177.0" y1="192" x2="169.0" y2="206" stroke-width="0.75" opacity="0.36"/><line x1="178.8" y1="192" x2="170.8" y2="206" stroke-width="0.54" opacity="0.41"/><line x1="182.2" y1="192" x2="174.2" y2="206" stroke-width="0.49" opacity="0.50"/><line x1="184.9" y1="192" x2="176.9" y2="206" stroke-width="0.60" opacity="0.35"/><line x1="187.8" y1="192" x2="179.8" y2="206" stroke-width="0.53" opacity="0.51"/><line x1="189.5" y1="192" x2="181.5" y2="206" stroke-width="0.50" opacity="0.49"/><line x1="192.2" y1="192" x2="184.2" y2="206" stroke-width="0.76" opacity="0.42"/><line x1="194.6" y1="192" x2="186.6" y2="206" stroke-width="0.50" opacity="0.40"/><line x1="197.8" y1="192" x2="189.8" y2="206" stroke-width="0.76" opacity="0.34"/><line x1="200.1" y1="192" x2="192.1" y2="206" stroke-width="0.50" opacity="0.54"/><line x1="202.4" y1="192" x2="194.4" y2="206" stroke-width="0.44" opacity="0.32"/><line x1="205.3" y1="192" x2="197.3" y2="206" stroke-width="0.74" opacity="0.52"/><line x1="208.3" y1="192" x2="200.3" y2="206" stroke-width="0.78" opacity="0.53"/><line x1="210.4" y1="192" x2="202.4" y2="206" stroke-width="0.49" opacity="0.53"/><line x1="213.5" y1="192" x2="205.5" y2="206" stroke-width="0.43" opacity="0.47"/><line x1="215.7" y1="192" x2="207.7" y2="206" stroke-width="0.55" opacity="0.38"/><line x1="218.0" y1="192" x2="210.0" y2="206" stroke-width="0.42" opacity="0.37"/><line x1="220.8" y1="192" x2="212.8" y2="206" stroke-width="0.76" opacity="0.33"/><line x1="224.2" y1="192" x2="216.2" y2="206" stroke-width="0.49" opacity="0.39"/><line x1="226.6" y1="192" x2="218.6" y2="206" stroke-width="0.72" opacity="0.41"/><line x1="228.3" y1="192" x2="220.3" y2="206" stroke-width="0.59" opacity="0.39"/><line x1="231.9" y1="192" x2="223.9" y2="206" stroke-width="0.49" opacity="0.39"/><line x1="234.5" y1="192" x2="226.5" y2="206" stroke-width="0.43" opacity="0.40"/><line x1="237.0" y1="192" x2="229.0" y2="206" stroke-width="0.70" opacity="0.31"/><line x1="238.6" y1="192" x2="230.6" y2="206" stroke-width="0.44" opacity="0.53"/><line x1="241.5" y1="192" x2="233.5" y2="206" stroke-width="0.69" opacity="0.52"/><line x1="244.2" y1="192" x2="236.2" y2="206" stroke-width="0.52" opacity="0.54"/><line x1="247.1" y1="192" x2="239.1" y2="206" stroke-width="0.51" opacity="0.48"/><line x1="249.4" y1="192" x2="241.4" y2="206" stroke-width="0.52" opacity="0.30"/><line x1="252.5" y1="192" x2="244.5" y2="206" stroke-width="0.75" opacity="0.46"/><line x1="255.3" y1="192" x2="247.3" y2="206" stroke-width="0.43" opacity="0.36"/><line x1="257.4" y1="192" x2="249.4" y2="206" stroke-width="0.76" opacity="0.54"/><line x1="259.9" y1="192" x2="251.9" y2="206" stroke-width="0.51" opacity="0.41"/><line x1="262.6" y1="192" x2="254.6" y2="206" stroke-width="0.75" opacity="0.35"/><line x1="265.6" y1="192" x2="257.6" y2="206" stroke-width="0.69" opacity="0.51"/><line x1="268.1" y1="192" x2="260.1" y2="206" stroke-width="0.64" opacity="0.38"/><line x1="270.2" y1="192" x2="262.2" y2="206" stroke-width="0.55" opacity="0.50"/><line x1="272.5" y1="192" x2="264.5" y2="206" stroke-width="0.49" opacity="0.49"/><line x1="275.3" y1="192" x2="267.3" y2="206" stroke-width="0.44" opacity="0.31"/><line x1="278.3" y1="192" x2="270.3" y2="206" stroke-width="0.54" opacity="0.55"/><line x1="281.3" y1="192" x2="273.3" y2="206" stroke-width="0.78" opacity="0.37"/><line x1="282.9" y1="192" x2="274.9" y2="206" stroke-width="0.45" opacity="0.42"/><line x1="286.3" y1="192" x2="278.3" y2="206" stroke-width="0.58" opacity="0.36"/><line x1="288.5" y1="192" x2="280.5" y2="206" stroke-width="0.64" opacity="0.47"/><line x1="291.5" y1="192" x2="283.5" y2="206" stroke-width="0.72" opacity="0.47"/><line x1="293.3" y1="192" x2="285.3" y2="206" stroke-width="0.72" opacity="0.37"/><line x1="296.5" y1="192" x2="288.5" y2="206" stroke-width="0.55" opacity="0.48"/><line x1="298.6" y1="192" x2="290.6" y2="206" stroke-width="0.51" opacity="0.36"/><line x1="301.2" y1="192" x2="293.2" y2="206" stroke-width="0.74" opacity="0.44"/><line x1="304.0" y1="192" x2="296.0" y2="206" stroke-width="0.56" opacity="0.55"/><line x1="306.8" y1="192" x2="298.8" y2="206" stroke-width="0.50" opacity="0.50"/><line x1="309.6" y1="192" x2="301.6" y2="206" stroke-width="0.78" opacity="0.33"/><line x1="312.0" y1="192" x2="304.0" y2="206" stroke-width="0.71" opacity="0.51"/><line x1="315.1" y1="192" x2="307.1" y2="206" stroke-width="0.43" opacity="0.37"/><line x1="316.7" y1="192" x2="308.7" y2="206" stroke-width="0.49" opacity="0.54"/><line x1="319.9" y1="192" x2="311.9" y2="206" stroke-width="0.75" opacity="0.39"/><line x1="322.8" y1="192" x2="314.8" y2="206" stroke-width="0.58" opacity="0.36"/><line x1="325.3" y1="192" x2="317.3" y2="206" stroke-width="0.76" opacity="0.33"/><line x1="327.7" y1="192" x2="319.7" y2="206" stroke-width="0.64" opacity="0.35"/><line x1="330.0" y1="192" x2="322.0" y2="206" stroke-width="0.47" opacity="0.35"/><line x1="332.5" y1="192" x2="324.5" y2="206" stroke-width="0.64" opacity="0.46"/><line x1="335.0" y1="192" x2="327.0" y2="206" stroke-width="0.42" opacity="0.38"/><line x1="338.2" y1="192" x2="330.2" y2="206" stroke-width="0.49" opacity="0.38"/><line x1="340.2" y1="192" x2="332.2" y2="206" stroke-width="0.71" opacity="0.44"/><line x1="342.7" y1="192" x2="334.7" y2="206" stroke-width="0.46" opacity="0.40"/><line x1="345.9" y1="192" x2="337.9" y2="206" stroke-width="0.65" opacity="0.32"/><line x1="348.0" y1="192" x2="340.0" y2="206" stroke-width="0.67" opacity="0.40"/><line x1="350.7" y1="192" x2="342.7" y2="206" stroke-width="0.53" opacity="0.54"/><line x1="353.4" y1="192" x2="345.4" y2="206" stroke-width="0.62" opacity="0.39"/><line x1="356.1" y1="192" x2="348.1" y2="206" stroke-width="0.73" opacity="0.55"/><line x1="358.6" y1="192" x2="350.6" y2="206" stroke-width="0.49" opacity="0.48"/><line x1="361.0" y1="192" x2="353.0" y2="206" stroke-width="0.42" opacity="0.53"/><line x1="363.9" y1="192" x2="355.9" y2="206" stroke-width="0.72" opacity="0.40"/><line x1="367.1" y1="192" x2="359.1" y2="206" stroke-width="0.59" opacity="0.34"/><line x1="368.6" y1="192" x2="360.6" y2="206" stroke-width="0.62" opacity="0.46"/><line x1="372.3" y1="192" x2="364.3" y2="206" stroke-width="0.45" opacity="0.46"/><line x1="374.2" y1="192" x2="366.2" y2="206" stroke-width="0.60" opacity="0.34"/><line x1="376.7" y1="192" x2="368.7" y2="206" stroke-width="0.61" opacity="0.53"/><line x1="379.1" y1="192" x2="371.1" y2="206" stroke-width="0.60" opacity="0.50"/><line x1="382.8" y1="192" x2="374.8" y2="206" stroke-width="0.49" opacity="0.33"/><line x1="385.3" y1="192" x2="377.3" y2="206" stroke-width="0.77" opacity="0.42"/><line x1="386.9" y1="192" x2="378.9" y2="206" stroke-width="0.75" opacity="0.40"/><line x1="390.5" y1="192" x2="382.5" y2="206" stroke-width="0.64" opacity="0.51"/><line x1="392.2" y1="192" x2="384.2" y2="206" stroke-width="0.70" opacity="0.36"/><line x1="395.1" y1="192" x2="387.1" y2="206" stroke-width="0.72" opacity="0.51"/><line x1="397.4" y1="192" x2="389.4" y2="206" stroke-width="0.50" opacity="0.40"/><line x1="400.4" y1="192" x2="392.4" y2="206" stroke-width="0.56" opacity="0.33"/><line x1="402.7" y1="192" x2="394.7" y2="206" stroke-width="0.68" opacity="0.52"/><line x1="405.0" y1="192" x2="397.0" y2="206" stroke-width="0.62" opacity="0.49"/><line x1="407.6" y1="192" x2="399.6" y2="206" stroke-width="0.72" opacity="0.33"/><line x1="410.9" y1="192" x2="402.9" y2="206" stroke-width="0.62" opacity="0.46"/><line x1="413.2" y1="192" x2="405.2" y2="206" stroke-width="0.57" opacity="0.45"/><line x1="415.9" y1="192" x2="407.9" y2="206" stroke-width="0.66" opacity="0.41"/><line x1="418.5" y1="192" x2="410.5" y2="206" stroke-width="0.43" opacity="0.45"/><line x1="421.2" y1="192" x2="413.2" y2="206" stroke-width="0.50" opacity="0.49"/><line x1="424.1" y1="192" x2="416.1" y2="206" stroke-width="0.58" opacity="0.34"/><line x1="426.4" y1="192" x2="418.4" y2="206" stroke-width="0.46" opacity="0.33"/><line x1="428.9" y1="192" x2="420.9" y2="206" stroke-width="0.45" opacity="0.41"/><line x1="431.6" y1="192" x2="423.6" y2="206" stroke-width="0.43" opacity="0.46"/><line x1="433.7" y1="192" x2="425.7" y2="206" stroke-width="0.68" opacity="0.49"/><line x1="436.8" y1="192" x2="428.8" y2="206" stroke-width="0.44" opacity="0.43"/><line x1="439.3" y1="192" x2="431.3" y2="206" stroke-width="0.76" opacity="0.33"/><line x1="442.4" y1="192" x2="434.4" y2="206" stroke-width="0.78" opacity="0.48"/><line x1="445.0" y1="192" x2="437.0" y2="206" stroke-width="0.49" opacity="0.55"/><line x1="447.2" y1="192" x2="439.2" y2="206" stroke-width="0.76" opacity="0.53"/><line x1="449.4" y1="192" x2="441.4" y2="206" stroke-width="0.70" opacity="0.53"/><line x1="451.9" y1="192" x2="443.9" y2="206" stroke-width="0.55" opacity="0.49"/><line x1="454.6" y1="192" x2="446.6" y2="206" stroke-width="0.74" opacity="0.37"/><line x1="458.0" y1="192" x2="450.0" y2="206" stroke-width="0.47" opacity="0.43"/><line x1="460.7" y1="192" x2="452.7" y2="206" stroke-width="0.49" opacity="0.37"/><line x1="462.8" y1="192" x2="454.8" y2="206" stroke-width="0.53" opacity="0.31"/><line x1="465.0" y1="192" x2="457.0" y2="206" stroke-width="0.48" opacity="0.53"/><line x1="468.2" y1="192" x2="460.2" y2="206" stroke-width="0.74" opacity="0.34"/><line x1="470.9" y1="192" x2="462.9" y2="206" stroke-width="0.46" opacity="0.43"/><line x1="473.4" y1="192" x2="465.4" y2="206" stroke-width="0.55" opacity="0.52"/><line x1="475.9" y1="192" x2="467.9" y2="206" stroke-width="0.63" opacity="0.52"/><line x1="477.9" y1="192" x2="469.9" y2="206" stroke-width="0.78" opacity="0.46"/><line x1="439.9" y1="192" x2="429.9" y2="296" stroke-width="0.71" opacity="0.33"/><line x1="443.4" y1="192" x2="433.4" y2="296" stroke-width="0.63" opacity="0.35"/><line x1="445.9" y1="192" x2="435.9" y2="296" stroke-width="0.58" opacity="0.31"/><line x1="448.7" y1="192" x2="438.7" y2="296" stroke-width="0.44" opacity="0.45"/><line x1="450.9" y1="192" x2="440.9" y2="296" stroke-width="0.65" opacity="0.49"/><line x1="454.1" y1="192" x2="444.1" y2="296" stroke-width="0.66" opacity="0.34"/><line x1="456.2" y1="192" x2="446.2" y2="296" stroke-width="0.43" opacity="0.30"/><line x1="459.7" y1="192" x2="449.7" y2="296" stroke-width="0.58" opacity="0.39"/><line x1="462.9" y1="192" x2="452.9" y2="296" stroke-width="0.47" opacity="0.32"/><line x1="465.4" y1="192" x2="455.4" y2="296" stroke-width="0.43" opacity="0.27"/><line x1="467.8" y1="192" x2="457.8" y2="296" stroke-width="0.46" opacity="0.35"/><line x1="470.5" y1="192" x2="460.5" y2="296" stroke-width="0.63" opacity="0.40"/><line x1="473.2" y1="192" x2="463.2" y2="296" stroke-width="0.64" opacity="0.38"/><line x1="476.0" y1="192" x2="466.0" y2="296" stroke-width="0.76" opacity="0.32"/><line x1="478.8" y1="192" x2="468.8" y2="296" stroke-width="0.45" opacity="0.41"/><line x1="130.4" y1="276" x2="122.4" y2="296" stroke-width="0.64" opacity="0.24"/><line x1="133.3" y1="276" x2="125.3" y2="296" stroke-width="0.39" opacity="0.28"/><line x1="137.3" y1="276" x2="129.3" y2="296" stroke-width="0.50" opacity="0.28"/><line x1="140.7" y1="276" x2="132.7" y2="296" stroke-width="0.69" opacity="0.29"/><line x1="144.1" y1="276" x2="136.1" y2="296" stroke-width="0.68" opacity="0.19"/><line x1="148.0" y1="276" x2="140.0" y2="296" stroke-width="0.52" opacity="0.22"/><line x1="151.1" y1="276" x2="143.1" y2="296" stroke-width="0.64" opacity="0.18"/><line x1="155.3" y1="276" x2="147.3" y2="296" stroke-width="0.70" opacity="0.20"/><line x1="158.4" y1="276" x2="150.4" y2="296" stroke-width="0.59" opacity="0.26"/><line x1="162.6" y1="276" x2="154.6" y2="296" stroke-width="0.65" opacity="0.21"/><line x1="165.8" y1="276" x2="157.8" y2="296" stroke-width="0.48" opacity="0.19"/><line x1="170.1" y1="276" x2="162.1" y2="296" stroke-width="0.64" opacity="0.29"/><line x1="172.6" y1="276" x2="164.6" y2="296" stroke-width="0.66" opacity="0.29"/><line x1="176.8" y1="276" x2="168.8" y2="296" stroke-width="0.63" opacity="0.25"/><line x1="180.1" y1="276" x2="172.1" y2="296" stroke-width="0.42" opacity="0.21"/><line x1="183.4" y1="276" x2="175.4" y2="296" stroke-width="0.50" opacity="0.29"/><line x1="187.8" y1="276" x2="179.8" y2="296" stroke-width="0.66" opacity="0.29"/><line x1="190.9" y1="276" x2="182.9" y2="296" stroke-width="0.57" opacity="0.25"/><line x1="195.1" y1="276" x2="187.1" y2="296" stroke-width="0.56" opacity="0.22"/><line x1="198.6" y1="276" x2="190.6" y2="296" stroke-width="0.70" opacity="0.21"/><line x1="202.5" y1="276" x2="194.5" y2="296" stroke-width="0.39" opacity="0.22"/><line x1="205.3" y1="276" x2="197.3" y2="296" stroke-width="0.63" opacity="0.32"/><line x1="209.5" y1="276" x2="201.5" y2="296" stroke-width="0.49" opacity="0.31"/><line x1="212.6" y1="276" x2="204.6" y2="296" stroke-width="0.46" opacity="0.32"/><line x1="216.6" y1="276" x2="208.6" y2="296" stroke-width="0.61" opacity="0.28"/><line x1="220.6" y1="276" x2="212.6" y2="296" stroke-width="0.54" opacity="0.31"/><line x1="223.8" y1="276" x2="215.8" y2="296" stroke-width="0.67" opacity="0.25"/><line x1="227.5" y1="276" x2="219.5" y2="296" stroke-width="0.57" opacity="0.23"/><line x1="230.5" y1="276" x2="222.5" y2="296" stroke-width="0.59" opacity="0.19"/><line x1="234.9" y1="276" x2="226.9" y2="296" stroke-width="0.43" opacity="0.18"/><line x1="237.5" y1="276" x2="229.5" y2="296" stroke-width="0.69" opacity="0.23"/><line x1="241.2" y1="276" x2="233.2" y2="296" stroke-width="0.39" opacity="0.19"/><line x1="245.4" y1="276" x2="237.4" y2="296" stroke-width="0.59" opacity="0.28"/><line x1="249.1" y1="276" x2="241.1" y2="296" stroke-width="0.41" opacity="0.27"/><line x1="252.2" y1="276" x2="244.2" y2="296" stroke-width="0.65" opacity="0.30"/><line x1="256.5" y1="276" x2="248.5" y2="296" stroke-width="0.41" opacity="0.31"/><line x1="260.1" y1="276" x2="252.1" y2="296" stroke-width="0.70" opacity="0.20"/><line x1="262.8" y1="276" x2="254.8" y2="296" stroke-width="0.42" opacity="0.19"/><line x1="267.2" y1="276" x2="259.2" y2="296" stroke-width="0.65" opacity="0.28"/><line x1="270.8" y1="276" x2="262.8" y2="296" stroke-width="0.59" opacity="0.22"/><line x1="273.5" y1="276" x2="265.5" y2="296" stroke-width="0.42" opacity="0.29"/><line x1="277.2" y1="276" x2="269.2" y2="296" stroke-width="0.49" opacity="0.24"/><line x1="280.6" y1="276" x2="272.6" y2="296" stroke-width="0.47" opacity="0.22"/><line x1="285.1" y1="276" x2="277.1" y2="296" stroke-width="0.51" opacity="0.23"/><line x1="289.0" y1="276" x2="281.0" y2="296" stroke-width="0.55" opacity="0.31"/><line x1="292.1" y1="276" x2="284.1" y2="296" stroke-width="0.40" opacity="0.24"/><line x1="295.5" y1="276" x2="287.5" y2="296" stroke-width="0.64" opacity="0.23"/><line x1="299.4" y1="276" x2="291.4" y2="296" stroke-width="0.56" opacity="0.21"/><line x1="303.2" y1="276" x2="295.2" y2="296" stroke-width="0.41" opacity="0.30"/><line x1="306.0" y1="276" x2="298.0" y2="296" stroke-width="0.39" opacity="0.21"/><line x1="310.3" y1="276" x2="302.3" y2="296" stroke-width="0.71" opacity="0.18"/><line x1="313.6" y1="276" x2="305.6" y2="296" stroke-width="0.55" opacity="0.30"/><line x1="316.8" y1="276" x2="308.8" y2="296" stroke-width="0.55" opacity="0.23"/><line x1="321.2" y1="276" x2="313.2" y2="296" stroke-width="0.47" opacity="0.32"/><line x1="324.1" y1="276" x2="316.1" y2="296" stroke-width="0.46" opacity="0.28"/><line x1="328.0" y1="276" x2="320.0" y2="296" stroke-width="0.42" opacity="0.28"/><line x1="331.1" y1="276" x2="323.1" y2="296" stroke-width="0.65" opacity="0.28"/><line x1="335.5" y1="276" x2="327.5" y2="296" stroke-width="0.59" opacity="0.23"/><line x1="338.7" y1="276" x2="330.7" y2="296" stroke-width="0.52" opacity="0.31"/><line x1="341.9" y1="276" x2="333.9" y2="296" stroke-width="0.68" opacity="0.18"/><line x1="345.6" y1="276" x2="337.6" y2="296" stroke-width="0.47" opacity="0.32"/><line x1="349.6" y1="276" x2="341.6" y2="296" stroke-width="0.51" opacity="0.31"/><line x1="352.9" y1="276" x2="344.9" y2="296" stroke-width="0.54" opacity="0.26"/><line x1="357.1" y1="276" x2="349.1" y2="296" stroke-width="0.63" opacity="0.28"/><line x1="360.2" y1="276" x2="352.2" y2="296" stroke-width="0.49" opacity="0.20"/><line x1="364.4" y1="276" x2="356.4" y2="296" stroke-width="0.60" opacity="0.29"/><line x1="367.2" y1="276" x2="359.2" y2="296" stroke-width="0.53" opacity="0.30"/><line x1="371.3" y1="276" x2="363.3" y2="296" stroke-width="0.43" opacity="0.25"/><line x1="375.3" y1="276" x2="367.3" y2="296" stroke-width="0.46" opacity="0.21"/><line x1="378.2" y1="276" x2="370.2" y2="296" stroke-width="0.62" opacity="0.31"/><line x1="381.6" y1="276" x2="373.6" y2="296" stroke-width="0.44" opacity="0.22"/><line x1="385.4" y1="276" x2="377.4" y2="296" stroke-width="0.56" opacity="0.20"/><line x1="389.0" y1="276" x2="381.0" y2="296" stroke-width="0.45" opacity="0.33"/><line x1="393.1" y1="276" x2="385.1" y2="296" stroke-width="0.42" opacity="0.32"/><line x1="395.9" y1="276" x2="387.9" y2="296" stroke-width="0.51" opacity="0.33"/><line x1="400.4" y1="276" x2="392.4" y2="296" stroke-width="0.63" opacity="0.25"/><line x1="403.2" y1="276" x2="395.2" y2="296" stroke-width="0.60" opacity="0.20"/><line x1="406.8" y1="276" x2="398.8" y2="296" stroke-width="0.51" opacity="0.19"/><line x1="410.7" y1="276" x2="402.7" y2="296" stroke-width="0.65" opacity="0.28"/><line x1="414.4" y1="276" x2="406.4" y2="296" stroke-width="0.59" opacity="0.25"/><line x1="417.6" y1="276" x2="409.6" y2="296" stroke-width="0.58" opacity="0.24"/><line x1="421.9" y1="276" x2="413.9" y2="296" stroke-width="0.68" opacity="0.24"/><line x1="425.3" y1="276" x2="417.3" y2="296" stroke-width="0.63" opacity="0.24"/><line x1="428.5" y1="276" x2="420.5" y2="296" stroke-width="0.62" opacity="0.31"/><line x1="432.7" y1="276" x2="424.7" y2="296" stroke-width="0.62" opacity="0.31"/><line x1="436.2" y1="276" x2="428.2" y2="296" stroke-width="0.60" opacity="0.25"/><line x1="439.4" y1="276" x2="431.4" y2="296" stroke-width="0.59" opacity="0.19"/><line x1="443.1" y1="276" x2="435.1" y2="296" stroke-width="0.64" opacity="0.29"/><line x1="447.0" y1="276" x2="439.0" y2="296" stroke-width="0.47" opacity="0.24"/><line x1="450.3" y1="276" x2="442.3" y2="296" stroke-width="0.59" opacity="0.24"/><line x1="454.2" y1="276" x2="446.2" y2="296" stroke-width="0.69" opacity="0.21"/><line x1="457.8" y1="276" x2="449.8" y2="296" stroke-width="0.64" opacity="0.24"/><line x1="461.2" y1="276" x2="453.2" y2="296" stroke-width="0.71" opacity="0.19"/><line x1="464.9" y1="276" x2="456.9" y2="296" stroke-width="0.44" opacity="0.30"/><line x1="468.9" y1="276" x2="460.9" y2="296" stroke-width="0.56" opacity="0.20"/><line x1="472.1" y1="276" x2="464.1" y2="296" stroke-width="0.56" opacity="0.29"/><line x1="475.6" y1="276" x2="467.6" y2="296" stroke-width="0.60" opacity="0.30"/><line x1="479.2" y1="276" x2="471.2" y2="296" stroke-width="0.52" opacity="0.32"/></g>
+            <path class="chest-paper" d="M128 180 H472 V192 H128 Z" stroke-width="1.2"/>
+            <path d="M134 212 H466 M134 276 H466" stroke-width="0.7" opacity=".5"/>
+            <path d="M154 192 V296 M446 192 V296" stroke-width="0.7" opacity=".5"/>
+            <path class="chest-paper" d="M286 214 H314 V242 H286 Z" stroke-width="1"/>
+            <path d="M300 224 V234" stroke-width="1"/>
+            <path d="M140 296 L146 310 H164 L168 296 M432 296 L436 310 H454 L460 296" stroke-width="1"/>
+          </g>
+        </svg>
       </section>
 
-      <!-- Writing: the latest essay (opens on LinkedIn in a new tab), and a way to the Writing page -->
-      <section class="section wrap" aria-labelledby="writing-title">
-        <div class="teaser panel-mint">
-          <div>
-            <h2 id="writing-title" class="eyebrow">Writing</h2>
-            <h3 class="teaser-title"><a href="https://www.linkedin.com/pulse/lessons-learned-10-years-service-nora-ramli-vwdtc/" target="_blank" rel="noopener">On lessons learned, in 10 years of service<span class="visually-hidden"> (opens in a new tab)</span></a></h3>
+      <!-- From the writing desk: a pencil drawing of a woman writing at a table by a window (drawn by
+           assets/home.js), beside the latest essay (opens on LinkedIn in a new tab) -->
+      <section class="desk" id="writing" aria-labelledby="desk-title">
+        <div class="desk-inner">
+          <div class="desk-drawing">
+            <svg class="lady" viewBox="0 0 520 560" role="img" aria-label="A pencil drawing of a Victorian woman seated at a writing table, writing a letter with a quill, a candlestick and an inkwell before her. Through the arched window behind her, a detail of Claude Monet’s The Artist’s Garden at Vétheuil: a sunlit path between tall sunflowers. A long-haired ragdoll cat sits on the floor beneath the window."></svg>
+            <p class="desk-credit">Through the window: Claude Monet, <i>The Artist’s Garden at Vétheuil</i>, detail, 1881. <a href="https://www.nga.gov/collection/art-object-page.52189.html" target="_blank" rel="noopener">National Gallery of Art<span class="visually-hidden"> (opens in a new tab)</span></a>, public domain.</p>
+          </div>
+          <div class="desk-text">
+            <p class="eyebrow">From the writing desk</p>
+            <h2 id="desk-title">Letters, essays and <em>other reflections</em></h2>
+            <a class="desk-essay" href="https://www.linkedin.com/pulse/lessons-learned-10-years-service-nora-ramli-vwdtc/" target="_blank" rel="noopener">
+              <span class="desk-essay-title">On lessons learned, in 10 years of service</span><span class="visually-hidden"> (opens in a new tab)</span>
+              <svg class="desk-essay-line" viewBox="0 0 700 14" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M4 8 C160 3 320 12 480 6 S 650 9 696 5" pathLength="1"/></svg>
+            </a>
             <!-- The essay's pulled line, as on the Writing page -->
-            <p class="teaser-meta">What it costs a woman to endure a world built by men, and what one learns without ever having a desk of one’s own.</p>
+            <p class="desk-pull">What it costs a woman to endure a world built by men, and what one learns without ever having a desk of one’s own.</p>
+            <a class="desk-more" href="#essays">All writing <span aria-hidden="true">→</span></a>
           </div>
-          <a class="button" href="writing.html">All writing <span aria-hidden="true">→</span></a>
         </div>
+      </section>
+
+      <!-- The cases, read in full. With JavaScript, each opens on a sheet over the page
+           (assets/sheet.js), from the library's books or a link such as index.html#scenario;
+           without it, they are simply here, at the foot of the page. Copy kept in step with
+           casefiles.html until that page is retired. -->
+      <section class="sheet-sources" aria-label="Read in full">
+        <!-- My story: the middle child, then what I believe -->
+        <!-- At Play: Mangrove Rush, opened from its toy in the chest -->
+        <article class="sheet-game" id="mangrove-rush" data-sheet aria-labelledby="game-1-title">
+          <p class="eyebrow">Plate I · Climate adaptation</p>
+          <h2 id="game-1-title">Mangrove Rush</h2>
+          <p class="plate-meta">
+            <span class="meta-item"><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="16" height="13" rx="2"/><path d="M2 7.5h16"/><circle cx="4.75" cy="5.5" r=".6"/><circle cx="6.75" cy="5.5" r=".6"/></svg>Plays in your browser</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-item"><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M6 16h4M8 12.5V16"/></svg><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg>Desktop and phone</span>
+          </p>
+          <div class="game-mount">
+            <a class="game-link" href="https://noraramli.itch.io/mangrove-rush" target="_blank" rel="noopener">
+              <img class="game-shot" src="assets/img/mangrove-rush.png" width="960" height="640" loading="lazy" alt="Mangrove Rush title screen: a pixel-art coastal village at sunset, with mangroves on the left and a stilt house on the right.">
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </div>
+          <div class="game-foot">
+            <p class="game-caption"><i>Mangrove Rush</i>, 2026. Plant mangroves. Save the village.</p>
+            <a class="button button-pill" href="https://noraramli.itch.io/mangrove-rush" target="_blank" rel="noopener">Play here <span aria-hidden="true">→</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+          <p class="game-use">This game is free to play and free to share, in the classroom or beyond it. If you use it in your teaching, or simply have a thought to pass on, <a href="mailto:norah.ramli@gmail.com">do write</a>.</p>
+        </article>
+        <!-- At Play: Beach Cleanup, opened from its toy in the chest -->
+        <article class="sheet-game" id="beach-cleanup" data-sheet aria-labelledby="game-2-title">
+          <p class="eyebrow">Plate II · Ocean plastic</p>
+          <h2 id="game-2-title">Beach Cleanup</h2>
+          <p class="plate-meta">
+            <span class="meta-item"><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="2" y="3.5" width="16" height="13" rx="2"/><path d="M2 7.5h16"/><circle cx="4.75" cy="5.5" r=".6"/><circle cx="6.75" cy="5.5" r=".6"/></svg>Plays in your browser</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-item"><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M6 16h4M8 12.5V16"/></svg><svg class="meta-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="6" y="2.5" width="8" height="15" rx="2"/><path d="M9 15h2"/></svg>Desktop and phone</span>
+          </p>
+          <div class="game-mount">
+            <a class="game-link" href="https://noraramli.itch.io/beach-cleanup" target="_blank" rel="noopener">
+              <img class="game-shot" src="assets/img/beach-cleanup.png" width="960" height="640" loading="lazy" alt="Beach Cleanup title screen: a pixel-art beach with two volunteers in high-visibility vests beside their rubbish bags, a family on a picnic mat, litter on the sand and a sign reading Welcome to Seashell Bay.">
+              <span class="visually-hidden"> (opens in a new tab)</span>
+            </a>
+          </div>
+          <div class="game-foot">
+            <p class="game-caption"><i>Beach Cleanup</i>, 2026. Clean the beach. Save the ocean.</p>
+            <a class="button button-pill" href="https://noraramli.itch.io/beach-cleanup" target="_blank" rel="noopener">Play here <span aria-hidden="true">→</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </div>
+          <p class="game-use">This game is free to play and free to share, in the classroom or beyond it. If you use it in your teaching, or simply have a thought to pass on, <a href="mailto:norah.ramli@gmail.com">do write</a>.</p>
+        </article>
+        <!-- Writing: every essay, newest first, opened from the writing desk. Links open on LinkedIn, in a new tab -->
+        <article class="sheet-writing" id="essays" data-sheet aria-labelledby="essays-title">
+          <header class="sheet-writing-head">
+            <h2 id="essays-title">Notes from <em>the field</em>.</h2>
+            <p class="sheet-writing-lede">Things observed, lived through, and turned over long after.</p>
+          </header>
+          <div class="essays">
+        <article class="essay" aria-labelledby="essay-lessons">
+          <div class="essay-thumb">
+            <img src="assets/img/essay-lessons-thumb.webp" width="640" height="360" loading="lazy"
+                 alt="Detail of a Claude Monet painting: a woman in a striped dress sits on a riverbank under trees, looking across the water to a village, a green rowing boat moored below.">
+          </div>
+          <div class="essay-body">
+            <p class="essay-meta"><time datetime="2026-10-17">17 October 2026</time></p>
+            <h3 id="essay-lessons" class="essay-title"><a href="https://www.linkedin.com/pulse/lessons-learned-10-years-service-nora-ramli-vwdtc/" target="_blank" rel="noopener">On lessons learned, in 10 years of service</a></h3>
+            <blockquote class="essay-pull"><p>What it costs a woman to endure a world built by men, and what one learns without ever having a desk of one’s own.</p></blockquote>
+            <a class="text-link" href="https://www.linkedin.com/pulse/lessons-learned-10-years-service-nora-ramli-vwdtc/" target="_blank" rel="noopener">Read more<span class="visually-hidden">: On lessons learned, in 10 years of service (opens in a new tab)</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="essay" aria-labelledby="essay-midlife">
+          <div class="essay-thumb">
+            <img src="assets/img/essay-midlife-thumb.webp" width="640" height="425" loading="lazy"
+                 alt="Black-and-white photograph of a hand holding a pen over a small lined notebook.">
+          </div>
+          <div class="essay-body">
+            <p class="essay-meta"><time datetime="2023-02-21">21 February 2023</time></p>
+            <h3 id="essay-midlife" class="essay-title"><a href="https://www.linkedin.com/pulse/writing-mid-life-crises-career-changes-why-you-must-listen-nora-ramli/" target="_blank" rel="noopener">On writing, <span class="nowrap">mid-life</span> crises and career changes, and why you must listen to yourself</a></h3>
+            <blockquote class="essay-pull"><p>And I arrived at the conclusion that I should unplug from the world, write, and endeavour to be happy again.</p></blockquote>
+            <a class="text-link" href="https://www.linkedin.com/pulse/writing-mid-life-crises-career-changes-why-you-must-listen-nora-ramli/" target="_blank" rel="noopener">Read more<span class="visually-hidden">: On writing, mid-life crises and career changes, and why you must listen to yourself (opens in a new tab)</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+
+        <article class="essay" aria-labelledby="essay-nature">
+          <div class="essay-thumb">
+            <img src="assets/img/essay-nature-thumb.webp" width="640" height="360" loading="lazy"
+                 alt="Small round green leaves growing between wet, mossy rocks and fallen leaves.">
+          </div>
+          <div class="essay-body">
+            <p class="essay-meta"><time datetime="2022-11-13">13 November 2022</time></p>
+            <h3 id="essay-nature" class="essay-title"><a href="https://www.linkedin.com/pulse/nature-thrives-without-us-we-nora-ramli/" target="_blank" rel="noopener">Nature thrives without us, but will we?</a></h3>
+            <blockquote class="essay-pull"><p>Life, as they say, truly finds a way, even through the concrete slabs of a flyover.</p></blockquote>
+            <a class="text-link" href="https://www.linkedin.com/pulse/nature-thrives-without-us-we-nora-ramli/" target="_blank" rel="noopener">Read more<span class="visually-hidden">: Nature thrives without us, but will we? (opens in a new tab)</span> <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+      </div>
+        </article>
+        <article class="sheet-story" id="story" data-sheet aria-labelledby="story-title">
+          <h2 id="story-title" class="visually-hidden">My story</h2>
+          <div class="moment">
+            <figure class="moment-art">
+              <img src="assets/img/monet-springtime-640.webp"
+                   srcset="assets/img/monet-springtime-640.webp 640w, assets/img/monet-springtime-1280.webp 1280w"
+                   sizes="(min-width: 768px) 320px, calc(100vw - 32px)"
+                   width="640" height="489"
+                   alt="Claude Monet, Springtime: a woman in a pale dress sits alone on the grass beneath a tree, reading, in dappled spring light.">
+              <figcaption>Claude Monet, <i>Springtime</i>, 1872. Walters Art Museum, public domain.</figcaption>
+            </figure>
+            <div class="moment-text">
+              <h2 id="moment-title" class="eyebrow">The middle child</h2>
+              <p>It is a common case for middle children to learn early to keep their own company, and it was perhaps at the age of five that I learnt this quiet truth.</p>
+              <p>I had inherited something of my father’s imagination and my mother’s silence, so it came as no surprise, then, that I turned out a dreamer.</p>
+              <p>And on the day I set out on a road of my own choosing, I did not look back at the one that had led me there.</p>
+            </div>
+          </div>
+          <div class="believe-close">
+            <svg class="flourish" viewBox="0 0 200 32" aria-hidden="true" focusable="false">
+              <g filter="url(#pencil-soft)">
+                <g id="fl-story"><path d="M107 16 C121 7 138 7 150 14 C158 19 170 19 179 12"/><path d="M150 14 C147 6 157 3 160 8 C162 12 157 14 155 11"/><path d="M128 10 C130 4 137 3 140 5 C137 8 132 10 128 10 Z"/><path d="M165 17 C168 22 175 23 178 20 C175 18 170 17 165 17 Z"/><circle cx="116" cy="12" r="1.6"/></g>
+                <use href="#fl-story" transform="translate(200 0) scale(-1 1)"/>
+                <circle cx="100" cy="16" r="2.2"/><path d="M100 13.8 C97 8 103 8 100 13.8 Z M102.2 16 C108 13 108 19 102.2 16 Z M100 18.2 C103 24 97 24 100 18.2 Z M97.8 16 C92 19 92 13 97.8 16 Z"/>
+              </g>
+            </svg>
+            <p class="eyebrow">What I believe</p>
+            <h3 id="believe-title">People are <em>part of sustainability</em>, not an afterthought to it.</h3>
+            <p>We set our targets and measure our risks, as though Mother Nature might be persuaded to read them. She does not. She files no reports, faces no shareholders, and chooses her doorsteps at her fancy.</p>
+          </div>
+        </article>
+        <article class="case-card is-featured sheet-case" id="scenario" data-sheet aria-labelledby="scenario-title">
+          <div class="case-figure">
+            <svg class="diagram" viewBox="0 0 240 140" role="img" aria-label="Three scenario paths fanning out from today: orderly, disorderly and hot house">
+              <path class="d-line" d="M30 90 C100 90 150 40 210 30"/>
+              <path class="d-line" d="M30 90 C100 90 150 75 210 75"/>
+              <path class="d-line" d="M30 90 C100 90 150 110 210 120" stroke-dasharray="4 4"/>
+              <rect class="d-wipe" x="35" y="22" width="182" height="106"/>
+              <circle class="d-node" cx="30" cy="90" r="4.5"/>
+              <circle class="d-dot d-pop" cx="210" cy="30" r="4.5" style="--delay: 1.25s"/>
+              <circle class="d-dot d-pop" cx="210" cy="75" r="4.5" style="--delay: 1.33s"/>
+              <circle class="d-dot d-pop" cx="210" cy="120" r="4.5" style="--delay: 1.41s"/>
+              <text class="d-label" x="30" y="110" text-anchor="middle">TODAY</text>
+              <text class="d-label" x="200" y="20" text-anchor="end">ORDERLY</text>
+              <text class="d-label" x="200" y="95" text-anchor="end">DISORDERLY</text>
+              <text class="d-label" x="200" y="137" text-anchor="end">HOT HOUSE</text>
+            </svg>
+          </div>
+          <div class="case-main">
+            <p class="eyebrow case-label">Plate I · Frontispiece</p>
+            <h2 id="scenario-title">Scenario analysis framework</h2>
+            <p class="case-desc">No one can say which climate future will arrive. A firm can, however, be ready for several. This framework sets out the method, assumptions, and governance that keeps it credible.</p>
+            <div class="case-changed">
+              <p class="case-changed-label">What changed</p>
+              <p>Resilience is now tested rather than assumed, across three climate futures, with the results deliberated at board level.</p>
+            </div>
+            <div class="case-foot">
+              <a class="lens-pill" href="#lens-antifragile">Lens · Antifragile</a>
+            </div>
+          </div>
+          <div class="case-detail" id="scenario-detail">
+            <div class="case-did">
+              <h3 class="case-detail-label">What was done</h3>
+              <ul>
+                <li>Expanded NGFS scenarios spanning orderly, disorderly and hot house world pathways, localising each to the Malaysian context and its policies, and translating them into the physical and transition risks the business would face.</li>
+                <li>Established a governance cycle in which results are deliberated by management and the board risk committee, and scenarios refreshed with each new NGFS release.</li>
+                <li>Guided the business units involved and convened them to assess the resilience of the business and its strategy under each scenario. The questions were whether investments would hold their portfolio value, whether capital would remain above statutory levels, and whether operations could continue.</li>
+              </ul>
+            </div>
+            <div class="case-learnt">
+              <h3 class="case-detail-label">Lessons learnt</h3>
+              <p>A scenario is not a prediction. One prepares most carefully for the future one hopes never to meet.</p>
+            </div>
+            <!-- The lens behind this case, in Nora's words (from the former Thinking page) -->
+            <div class="case-lens" id="lens-antifragile">
+              <h3 class="case-detail-label">Through this lens</h3>
+              <p class="case-lens-name">Antifragile</p>
+              <p class="case-lens-tagline">A glass shatters under strain; a bone thickens where the weight falls. One is fragile, the other antifragile.</p>
+              <p class="case-lens-practice">Calm teaches a system nothing, until chaos comes along. I examine scenario after scenario, for the improbable is not the impossible, and the future no one rehearsed is the one that arrives.</p>
+            </div>
+          </div>
+        </article>
+        <article class="case-card is-featured sheet-case" id="governance" data-sheet aria-labelledby="governance-title">
+          <div class="case-figure">
+            <svg class="diagram" viewBox="0 0 240 140" role="img" aria-label="A board at the centre, joined to strategy, risk, KPIs and Shariah oversight">
+              <line class="d-line d-spoke" x1="120" y1="70" x2="40" y2="32" pathLength="1" style="--delay: 0.35s"/>
+              <line class="d-line d-spoke" x1="120" y1="70" x2="200" y2="32" pathLength="1" style="--delay: 0.55s"/>
+              <line class="d-line d-spoke" x1="120" y1="70" x2="40" y2="108" pathLength="1" style="--delay: 0.75s"/>
+              <line class="d-line d-spoke" x1="120" y1="70" x2="200" y2="108" pathLength="1" style="--delay: 0.95s"/>
+              <circle class="d-shape" cx="120" cy="70" r="28"/>
+              <circle class="d-pulse" cx="120" cy="70" r="28"/>
+              <text class="d-label d-label-strong" x="120" y="74" text-anchor="middle">BOARD</text>
+              <circle class="d-dot d-pop" cx="40" cy="32" r="4.5" style="--delay: 0.75s"/>
+              <circle class="d-dot d-pop" cx="200" cy="32" r="4.5" style="--delay: 0.95s"/>
+              <circle class="d-dot d-pop" cx="40" cy="108" r="4.5" style="--delay: 1.15s"/>
+              <circle class="d-dot d-pop" cx="200" cy="108" r="4.5" style="--delay: 1.35s"/>
+              <text class="d-label" x="40" y="18" text-anchor="middle">STRATEGY</text>
+              <text class="d-label" x="200" y="18" text-anchor="middle">RISK</text>
+              <text class="d-label" x="40" y="128" text-anchor="middle">KPIs</text>
+              <text class="d-label" x="200" y="128" text-anchor="middle">SHARIAH</text>
+            </svg>
+          </div>
+          <div class="case-main">
+            <p class="eyebrow case-label">Plate II</p>
+            <h2 id="governance-title">Sustainability governance</h2>
+            <p class="case-desc">Sustainability was once filed under corporate social responsibility, as beach clean-ups and recycling drives photographed for the annual report. Yet a business that is not sustainable will not, in time, remain a business. And so the work moved from the beach to the boardroom, to who decides what and who answers for it.</p>
+            <div class="case-changed">
+              <p class="case-changed-label">What changed</p>
+              <p>Sustainability is now in the board charter, a standing item on the board’s agenda, and woven into the work of underwriting, finance and investment.</p>
+            </div>
+            <div class="case-foot">
+              <a class="lens-pill" href="#lens-systems">Lens · Systems thinking</a>
+            </div>
+          </div>
+          <div class="case-detail" id="governance-detail">
+            <div class="case-did">
+              <h3 class="case-detail-label">What was done</h3>
+              <ul>
+                <li>Helped establish a board-level sustainability committee and authored its terms of reference.</li>
+                <li>Extended the remit of Shariah oversight to include sustainability, with sustainability matters reported to the Shariah committee as required.</li>
+                <li>Embedded sustainability and climate risk in the business plan and, through it, in the KPIs against which senior management is measured.</li>
+              </ul>
+            </div>
+            <div class="case-learnt">
+              <h3 class="case-detail-label">Lessons learnt</h3>
+              <p>Sustainability is not settled on the top floor. It begins when executives come down, leave the air conditioning behind, and feel the heat of the world they are planning for.</p>
+            </div>
+            <!-- The lens behind this case, in Nora's words (from the former Thinking page) -->
+            <div class="case-lens" id="lens-systems">
+              <h3 class="case-detail-label">Through this lens</h3>
+              <p class="case-lens-name">Systems thinking</p>
+              <p class="case-lens-tagline">Pull one thread, and somewhere across the cloth a seam gives way.</p>
+              <p class="case-lens-practice">Change a number, and little moves. Change what the business is for, and everything beneath it follows. I work where the leverage is – in the boardroom, where sustainability sets the tone rather than trailing behind it.</p>
+            </div>
+          </div>
+        </article>
+        <article class="case-card is-featured sheet-case" id="ai-workflows" data-sheet aria-labelledby="ai-workflows-title">
+          <div class="case-figure">
+            <svg class="diagram" viewBox="0 0 240 140" role="img" aria-label="A loop: draft, check, refine">
+              <path class="d-line" d="M120 26 A44 44 0 1 1 82 92"/>
+              <polygon class="d-node" points="78,86 87,91 79,97"/>
+              <circle class="d-dot d-pop" cx="120" cy="26" r="4.5" style="--delay: 0.15s"/>
+              <circle class="d-dot d-pop" cx="164" cy="70" r="4.5" style="--delay: 0.82s"/>
+              <circle class="d-dot d-pop" cx="120" cy="114" r="4.5" style="--delay: 1.49s"/>
+              <circle class="d-traveller d-orbit" cx="120" cy="26" r="3.5"/>
+              <text class="d-label d-label-strong d-light" x="120" y="60" text-anchor="middle" style="--delay: 0.15s">DRAFT</text>
+              <text class="d-label d-label-strong d-light" x="120" y="74" text-anchor="middle" style="--delay: 0.82s">CHECK</text>
+              <text class="d-label d-label-strong d-light" x="120" y="88" text-anchor="middle" style="--delay: 1.49s">REFINE</text>
+            </svg>
+          </div>
+          <div class="case-main">
+            <p class="eyebrow case-label">Plate III</p>
+            <h2 id="ai-workflows-title">AI-assisted workflows</h2>
+            <p class="case-desc">Reporting teams stay lean while the requirements placed upon them grow heavier, cycle upon cycle. Each round teaches a team what it takes to meet the deadline, and what must change before the next. The answer was not more hands, but a different kind of help.</p>
+            <div class="case-changed">
+              <p class="case-changed-label">What changed</p>
+              <p>The existing review is now augmented rather than replaced, and the time it returns goes to human judgement.</p>
+            </div>
+            <div class="case-foot">
+              <a class="lens-pill" href="#lens-iteration">Lens · Iteration loops</a>
+            </div>
+          </div>
+          <div class="case-detail" id="ai-workflows-detail">
+            <div class="case-did">
+              <h3 class="case-detail-label">What was done</h3>
+              <ul>
+                <li>Rebuilt the reporting workflow once the process had matured, bringing in AI agents to help develop the reports.</li>
+                <li>Tested each report against a defined body of greenwashing principles, so that every claim must show its substance.</li>
+                <li>Added a review of compliance with IFRS S2 requirements, flagging inaccuracies, inconsistencies and lapses in coherence across the report.</li>
+              </ul>
+            </div>
+            <div class="case-learnt">
+              <h3 class="case-detail-label">Lessons learnt</h3>
+              <p>No report is ever finished, only released. Every loop leaves something to improve, and the next one puts it right.</p>
+            </div>
+            <!-- The lens behind this case, in Nora's words (from the former Thinking page) -->
+            <div class="case-lens" id="lens-iteration">
+              <h3 class="case-detail-label">Through this lens</h3>
+              <p class="case-lens-name">Iteration loops</p>
+              <p class="case-lens-tagline">Begin before it is perfect, and let each round feed the one after.</p>
+              <p class="case-lens-practice">No piece of work is ever final, only the best version so far. I put it to use early, listen to what it gets wrong, and let the next round put it right.</p>
+            </div>
+          </div>
+        </article>
+        <article class="case-card is-featured sheet-case" id="data-controls" data-sheet aria-labelledby="data-controls-title">
+          <div class="case-figure">
+            <svg class="diagram" viewBox="0 0 240 140" role="img" aria-label="Three ways a number can go wrong, at the source, in the method and at entry, each stopped by a control before reaching the number">
+              <line class="d-line d-thin" x1="72" y1="25" x2="150" y2="58"/>
+              <line class="d-line d-thin" x1="72" y1="70" x2="150" y2="70"/>
+              <line class="d-line d-thin" x1="72" y1="115" x2="150" y2="82"/>
+              <circle class="d-node" cx="72" cy="25" r="4"/>
+              <circle class="d-node" cx="72" cy="70" r="4"/>
+              <circle class="d-node" cx="72" cy="115" r="4"/>
+              <circle class="d-traveller d-run" cx="72" cy="25" r="3" style="--dx: 35px; --dy: 14.8px; --delay: 0.2s"/>
+              <circle class="d-traveller d-run" cx="72" cy="70" r="3" style="--dx: 35px; --dy: 0px; --delay: 0.45s"/>
+              <circle class="d-traveller d-run" cx="72" cy="115" r="3" style="--dx: 35px; --dy: -14.8px; --delay: 0.7s"/>
+              <line class="d-bar" x1="112" y1="33" x2="112" y2="51" style="--delay: 0.97s"/>
+              <line class="d-bar" x1="112" y1="61" x2="112" y2="79" style="--delay: 1.22s"/>
+              <line class="d-bar" x1="112" y1="89" x2="112" y2="107" style="--delay: 1.47s"/>
+              <rect class="d-shape" x="150" y="45" width="72" height="50" rx="4"/>
+              <text class="d-label d-label-strong" x="186" y="68" text-anchor="middle">THE</text>
+              <text class="d-label d-label-strong" x="186" y="80" text-anchor="middle">NUMBER</text>
+              <text class="d-label" x="14" y="28">SOURCE</text>
+              <text class="d-label" x="14" y="73">METHOD</text>
+              <text class="d-label" x="14" y="118">ENTRY</text>
+              <text class="d-label d-label-mark" x="112" y="130" text-anchor="middle">CONTROLS</text>
+            </svg>
+          </div>
+          <div class="case-main">
+            <p class="eyebrow case-label">Plate IV</p>
+            <h2 id="data-controls-title">Sustainability data controls</h2>
+            <p class="case-desc">A figure in a sustainability report rarely announces that it is wrong. So the question was turned on its head. Rather than asking whether a number was right, one asked how it might be made wrong, and each answer became a control.</p>
+            <div class="case-changed">
+              <p class="case-changed-label">What changed</p>
+              <p>The figures withstood the scrutiny of auditors, as they should when the second line of defence has already done its work.</p>
+            </div>
+            <div class="case-foot">
+              <a class="lens-pill" href="#lens-invert">Lens · Invert, invert, <span class="word-flip">invert</span></a>
+            </div>
+          </div>
+          <div class="case-detail" id="data-controls-detail">
+            <div class="case-did">
+              <h3 class="case-detail-label">What was done</h3>
+              <ul>
+                <li>Traced each reported figure back through its source, its method and its point of entry, and asked at every stage how it could fail.</li>
+                <li>Converted each point of failure into a control, so that every figure is checked at the stage where it is most likely to go wrong.</li>
+                <li>Established a sustainability reporting guide that sets out the maker-checker process, validation controls, path of review and approval, and where accountability rests at each step.</li>
+              </ul>
+            </div>
+            <div class="case-learnt">
+              <h3 class="case-detail-label">Lessons learnt</h3>
+              <p>The error is rarely where one expects it. Between a mistyped digit and a flawed measurement methodology, asking how a number could fail catches both.</p>
+            </div>
+            <!-- The lens behind this case, in Nora's words (from the former Thinking page) -->
+            <div class="case-lens" id="lens-invert">
+              <h3 class="case-detail-label">Through this lens</h3>
+              <p class="case-lens-name">Invert, invert, <span class="word-flip">invert</span></p>
+              <p class="case-lens-tagline">Understand how to fail, then avoid it.</p>
+              <p class="case-lens-practice">Before I trust a number, I ask how it could be wrong. Each answer becomes a control.</p>
+            </div>
+          </div>
+        </article>
       </section>
     </main>
 
-    <!-- Footer: repeated on every page; change all pages together -->
-    <footer class="site-footer wrap" id="contact">
-      <div class="footer-invite">
-        <h2 class="eyebrow">Contact</h2>
-        <p>Curious about something? Get in touch.</p>
-      </div>
-      <!-- LinkedIn and GitHub marks from Simple Icons (simpleicons.org), CC0; envelope drawn for this site -->
-      <ul class="icon-links">
-        <li>
-          <a href="mailto:norah.ramli@gmail.com" aria-label="Email" title="norah.ramli@gmail.com">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 4h19A1.5 1.5 0 0 1 23 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-19A1.5 1.5 0 0 1 1 18.5v-13A1.5 1.5 0 0 1 2.5 4z"/><path class="icon-cut" d="M2.5 6.5 12 13.25l9.5-6.75"/></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://www.linkedin.com/in/thisisnoraramli/" target="_blank" rel="me noopener" aria-label="LinkedIn (opens in a new tab)" title="LinkedIn">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.71 1.637-1.452 3.37-1.452 3.601 0 4.267 2.37 4.267 4.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/noraramli" target="_blank" rel="me noopener" aria-label="GitHub (opens in a new tab)" title="GitHub">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          </a>
-        </li>
+    <!-- Write to me: Home's closing band, in place of the footer the other pages share. Keeps id="contact",
+         so index.html#contact still lands here. The envelope draws itself when it comes into view -->
+    <footer class="write-band links-icons" id="contact" data-forest aria-labelledby="contact-title">
+      <svg class="envelope" viewBox="0 0 120 80" aria-hidden="true" focusable="false"><g filter="url(#pencil-cream)"><path class="envelope-line" d="M6 10 L114 10 L114 74 L6 74 Z"/><path class="envelope-line" d="M6 10 L60 46 L114 10"/><path class="envelope-line" d="M6 74 L46 38 M114 74 L74 38" opacity=".6"/></g></svg>
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact-title"><em>Write</em> to me</h2>
+      <p class="write-lede">Curious about something? Get in touch.</p>
+      <ul class="write-links">
+        <!-- LinkedIn and GitHub marks from Simple Icons (simpleicons.org), CC0; envelope drawn for this site -->
+        <li><a href="mailto:norah.ramli@gmail.com" title="norah.ramli@gmail.com"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 4h19A1.5 1.5 0 0 1 23 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-19A1.5 1.5 0 0 1 1 18.5v-13A1.5 1.5 0 0 1 2.5 4z"/><path class="icon-cut" d="M2.5 6.5 12 13.25l9.5-6.75"/></svg><span class="write-word">Email</span></a></li>
+        <li><a href="https://www.linkedin.com/in/thisisnoraramli/" target="_blank" rel="me noopener" title="LinkedIn"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.71 1.637-1.452 3.37-1.452 3.601 0 4.267 2.37 4.267 4.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span class="write-word">LinkedIn</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="https://github.com/noraramli" target="_blank" rel="me noopener" title="GitHub"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="write-word">GitHub</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        <li><a href="assets/nora-ramli-cv.pdf" target="_blank" rel="noopener" title="CV (PDF)"><svg class="write-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 1h9L20.5 7v14.5A1.5 1.5 0 0 1 19 23H5.5A1.5 1.5 0 0 1 4 21.5v-19A1.5 1.5 0 0 1 5.5 1z"/><path class="icon-cut" d="M14.5 1.4V7h5.6"/><text class="icon-cv" x="12.2" y="18.2" text-anchor="middle">CV</text></svg><span class="write-word">CV</span><span class="visually-hidden"> (PDF, opens in a new tab)</span></a></li>
       </ul>
+      <!-- The music's licence asks for this credit -->
+      <p class="write-credit">Music: Erik Satie, <i>Gymnopédie No. 1</i>, performed by Kevin MacLeod, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
     </footer>
   </div>
 
-  <script src="assets/site.js?v=2026-11-08b" defer></script>
+  <!-- The sheet: a case (and later a game or a story) opens on it, over the page (assets/sheet.js) -->
+  <dialog class="sheet" aria-label="Read in full">
+    <div class="sheet-paper">
+      <button type="button" class="sheet-close">Close <span aria-hidden="true">×</span></button>
+      <div class="sheet-body"></div>
+    </div>
+  </dialog>
+
+  <!-- Turns the music on and off; shown by assets/home-music.js when sound is available.
+       A plainer drawing than the one on the loading screen, so it stays crisp when small -->
+  <button class="sound" type="button" hidden>
+    <span class="sound-label">Music off</span>
+    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 28.5H27M7 28.5V21.5H25V28.5"/>
+        <ellipse cx="15" cy="20" rx="9" ry="1.6"/>
+        <path d="M24.5 21V13.4C24.5 12 23.6 11.3 22.4 11.3"/>
+        <path d="M22.4 10.6C17.6 9.8 14 7 12.4 2.8M22.4 12.2C17 13.4 11.6 12.8 6.8 10.4M22.4 12.2L18.6 19.4"/>
+        <ellipse cx="9.6" cy="6.6" rx="4.75" ry="2.9" transform="rotate(126 9.6 6.6)"/>
+      </g>
+      <text class="phono-note" x="4" y="4" font-size="7">♪</text><text class="phono-note" x="8" y="2" font-size="6">♩</text><text class="phono-note" x="1" y="6" font-size="6">♪</text>
+    </svg>
+  </button>
+
+  <script src="assets/site.js?v=2026-11-27zt" defer></script>
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="assets/home-music.js?v=2026-11-27i" defer></script>
+  <script src="assets/home.js?v=2026-11-28a" defer></script>
+  <script src="assets/sheet.js?v=2026-11-28a" defer></script>
 </body>
 </html>
