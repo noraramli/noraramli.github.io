@@ -60,6 +60,13 @@
   setClock();
   setInterval(setClock, 20000);
 
+  /* ---------- The screen's real height ----------
+     The scenes are exactly one screen tall. Browsers on tablets and phones disagree about what
+     "one screen" means while their toolbars come and go, so the page measures it itself. */
+  function measureScreen() { root.style.setProperty("--screen-h", window.innerHeight + "px"); }
+  measureScreen();
+  window.addEventListener("resize", measureScreen);
+
   /* ---------- Pencil: draw one line from its start to its end ---------- */
 
   function draw(path, duration, delay) {
@@ -654,7 +661,15 @@
       },
       onEnter: begin,
       onLeaveBack: again,
-      onUpdate: function (self) { play.timeScale(self.progress > 0.25 ? 2.2 : 1); },
+      onUpdate: function (self) {
+        // Once the thread is drawn, any step down (short or long) is the cue for the library
+        if (self.direction > 0 && how.classList.contains("is-drawn") && self.progress > 0.02) {
+          play.progress(1);
+          liftBlind();
+          return;
+        }
+        play.timeScale(self.progress > 0.25 ? 2.2 : 1);
+      },
       onLeave: function () { play.progress(1); how.classList.remove("is-drawn"); liftBlind(); },
       onEnterBack: function () { if (play.progress() === 1) how.classList.add("is-drawn"); }
     });

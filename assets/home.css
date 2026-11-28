@@ -484,7 +484,7 @@ html {
   --win-h: min(79svh, 58vw, 1060px);
 
   height: 100vh;
-  height: 100dvh;
+  height: var(--screen-h, 100dvh);
   padding-bottom: 0;
 }
 
@@ -807,7 +807,7 @@ html {
   position: relative;
   z-index: 1;
   margin-top: -100vh;
-  margin-top: -100dvh;
+  margin-top: calc(-1 * var(--screen-h, 100dvh));
 }
 
 .how-place.is-beneath {
@@ -937,7 +937,7 @@ html {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  height: 100dvh;
+  height: var(--screen-h, 100dvh);
   padding: 76px 4vw 16px;
 }
 
@@ -2023,7 +2023,7 @@ html {
 
 .home-about.is-scene {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: var(--screen-h, 100dvh);
   display: flex;
   flex-direction: column;
   justify-content: center;
