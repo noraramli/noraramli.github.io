@@ -521,6 +521,34 @@
     var thread = $(".thread-line");
     how.classList.add("is-pinned");
 
+    // On touch screens the thread and the sketches draw as clean lines; a grained copy of each,
+    // prepared once, then settles over them (redrawing the grain on every frame made iPads
+    // stutter). Computers draw with the grain throughout.
+    var grainThread = null;
+    var touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (touch && !how.querySelector(".grain-layer")) {
+      var threadSvg = thread.closest("svg");
+      var copy = threadSvg.cloneNode(true);
+      copy.classList.add("grain-layer");
+      threadSvg.classList.add("plain-layer");
+      Array.prototype.forEach.call(threadSvg.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
+      threadSvg.parentNode.insertBefore(copy, threadSvg.nextSibling);
+      grainThread = copy.querySelector(".thread-line");
+      grainThread.classList.replace("thread-line", "thread-line-grain");
+      all(".habit-sketch").forEach(function (sketch) {
+        var drawn = sketch.querySelector("g[filter]");
+        if (!drawn) return;
+        var grain = drawn.cloneNode(true);
+        grain.setAttribute("class", "grain-layer");
+        Array.prototype.forEach.call(grain.querySelectorAll(".habit-line"), function (line) { line.setAttribute("class", "habit-line-grain"); });
+        drawn.removeAttribute("filter");
+        drawn.setAttribute("class", "plain-layer");
+        sketch.appendChild(grain);
+      });
+    } else if (touch) {
+      grainThread = $(".thread-line-grain");
+    }
+
     // The thread is measured to the screen: down to the first habit, up over the second,
     // down to the third, leaving room for the words above and below
     var points = [];
@@ -538,6 +566,7 @@
         habit.style.setProperty("--x", [17, 50, 83][i] + "%");
         habit.style.setProperty("--y", points[i][1] + "px");
       });
+      if (grainThread) setTimeout(function () { grainThread.setAttribute("d", thread.getAttribute("d")); });
       thread.setAttribute("d",
         "M-20 " + (low - 70) +
         " C" + points[0][0] * 0.45 + " " + (low - 70) + " " + (points[0][0] - reach * 0.6) + " " + low + " " + points[0].join(" ") +
@@ -583,13 +612,13 @@
           .fromTo(habit.querySelector(".habit-text"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, at + 0.2);
       });
       play.fromTo(".how-more", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 7.3);
-      play.eventCallback("onComplete", function () { how.classList.add("is-drawn"); });
+      play.eventCallback("onComplete", function () { how.classList.add("is-drawn", "is-grained"); });
       play.progress(0);
     }
     prepare();
 
     function begin() { play.timeScale(1).play(); }
-    function again() { play.pause(0); how.classList.remove("is-drawn"); }
+    function again() { play.pause(0); how.classList.remove("is-drawn", "is-grained"); }
     // The drawing begins only once How I work has fully arrived on screen (after the page has
     // come up over About), never while it is still on its way
     function arrived() { return how.getBoundingClientRect().top <= 2; }

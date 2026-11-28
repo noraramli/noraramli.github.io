@@ -2622,3 +2622,34 @@ main h2[tabindex="-1"]:focus {
   translate: 0 0;
   transition: opacity 0.6s ease 0.2s, translate 0.6s ease 0.2s;
 }
+
+/* ---------- How I work on touch screens: clean lines first, then the grain settles ---------- */
+.habit-line-grain,
+.thread-line-grain {
+  fill: none;
+  stroke: var(--how-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.thread-line-grain {
+  stroke-width: 1.8;
+}
+
+.how .grain-layer {
+  opacity: 0;
+}
+
+svg.grain-layer {
+  will-change: opacity;
+}
+
+.how.is-grained .grain-layer {
+  opacity: 1;
+  transition: opacity 0.8s ease;
+}
+
+.how.is-grained .plain-layer {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
