@@ -1253,7 +1253,9 @@
     window.ScrollTrigger.config({ ignoreMobileResize: true });
     window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 600px)", playScene);
     window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (max-width: 599px)", turnSeasons);
-    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 900px)", playBridge);
+    // The quick change of scene from About to How I work is for computers only (my choice): on
+    // tablets and phones, About simply scrolls on into How I work
+    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 900px) and (hover: hover) and (pointer: fine)", playBridge);
     window.gsap.matchMedia()
       .add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 900px)", playThread)
       .add("(prefers-reduced-motion: no-preference) and (max-width: 899px)", drawHabitsWhenSeen);
