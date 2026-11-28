@@ -2661,3 +2661,11 @@ svg.plain-layer {
   opacity: 0 !important; /* over the drawing's own "fully shown" */
   transition: opacity 0.8s ease;
 }
+
+/* The four paintings shown whole are for the still page only (visitors who reduce motion);
+   everyone else sees them in the window, so they are not fetched at all */
+@media (prefers-reduced-motion: no-preference) {
+  .year {
+    display: none;
+  }
+}

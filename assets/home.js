@@ -1261,6 +1261,41 @@
     else window.addEventListener("load", fetchSeasons);
   }
 
+  /* ---------- A quiet warm-up ----------
+     While the visitor is at the window, the page uses the device's idle moments to fetch and
+     unpack every picture further on (the library's paintings, the cats, the garden at the desk,
+     the games, the essays, Springtime), one at a time, so each is ready the moment it is reached.
+     It waits until the arrival is over, works only while nothing is moving, and stops for good
+     once everything is ready. Nothing is fetched twice: the browser keeps what it has. */
+  (function warmUp() {
+    var sources = [];
+    function add(src) { if (src && sources.indexOf(src) === -1) sources.push(src); }
+    all("img").forEach(function (img) {
+      if (img.closest(".year")) return; // only for the still page
+      if (img.srcset || img.dataset.srcset) return; // the browser chooses their size itself
+      add(img.currentSrc || img.getAttribute("src"));
+    });
+    all("image").forEach(function (image) { add(image.getAttribute("href")); });
+    var idle = window.requestIdleCallback || function (then) { setTimeout(function () { then({ timeRemaining: function () { return 8; } }); }, 250); };
+    function busy() {
+      // not while the tab is hidden, the arrival plays, a sheet is open or the page steps back
+      return document.hidden || root.classList.contains("arriving") || root.classList.contains("has-sheet") ||
+        !!document.querySelector(".lw-fly");
+    }
+    function next() {
+      if (!sources.length) return;
+      if (busy()) { setTimeout(next, 1000); return; }
+      idle(function () {
+        var picture = new Image();
+        picture.decoding = "async";
+        picture.src = sources.shift();
+        var done = function () { setTimeout(next, 150); };
+        if (picture.decode) picture.decode().then(done, done); else { picture.onload = picture.onerror = done; }
+      }, { timeout: 2000 });
+    }
+    setTimeout(next, 2500);
+  })();
+
   /* ---------- The arrival (first page of a visit) ---------- */
 
   if (!root.classList.contains("arriving")) {
