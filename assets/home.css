@@ -2542,3 +2542,83 @@ main h2[tabindex="-1"]:focus {
 .sheet.is-from-toy .sheet-paper {
   animation: none;
 }
+
+/* The plain copy of the window's lines, drawn on touch screens before the grain settles */
+.win-sash-plain {
+  pointer-events: none;
+}
+
+.win-sash {
+  will-change: opacity;
+}
+
+/* ---------- Phones: the window as a picture on the page (assets/home.js adds .is-turning) ----------
+   The paintings turn by themselves; the season and its ticks above, the credit beneath the
+   window, then Monet's line, one at a time. */
+.is-turning .year {
+  display: none;
+}
+
+.is-turning .season-paint + .season-paint {
+  opacity: 0;
+  transition: opacity 0.8s ease-in-out;
+}
+
+.is-turning .season-paint.is-shown {
+  opacity: 1;
+}
+
+.is-turning .win-credit {
+  display: grid;
+  margin: 14px auto 0;
+  padding: 0 var(--gutter);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.is-turning .win-credit-line {
+  display: block;
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.is-turning .win-credit-line.is-now {
+  opacity: 1;
+  visibility: inherit;
+  transition: opacity 0.5s ease;
+}
+
+.is-turning .season {
+  display: block;
+  margin: 28px auto 0;
+  text-align: center;
+}
+
+.is-turning .season-ticks {
+  justify-content: center;
+}
+
+.is-turning .season-ticks i::after {
+  transition: transform 1.8s linear;
+}
+
+.is-turning .sky {
+  display: grid;
+  margin-top: 16px;
+}
+
+.is-turning .sky-line {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  translate: 0 12px;
+  transition: opacity 0.4s ease, translate 0.4s ease;
+}
+
+.is-turning .sky-line.is-shown {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.6s ease 0.2s, translate 0.6s ease 0.2s;
+}

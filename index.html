@@ -16,7 +16,7 @@
   <meta property="og:image:alt" content="Nora Ramli: sustainability risk, governance and reporting. A reader, writer and keen observer of life.">
   <!-- ?v= is the date of the last style or script change: a new date makes browsers fetch the new files, never mixing an old style sheet with a new page. Change it on every page together. -->
   <link rel="stylesheet" href="assets/styles.css?v=2026-11-27zt">
-  <link rel="stylesheet" href="assets/home.css?v=2026-11-27zz26">
+  <link rel="stylesheet" href="assets/home.css?v=2026-11-28b">
   <link rel="preload" href="assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" as="image" href="assets/img/monet-field-1-end-of-summer-1600.webp" imagesrcset="assets/img/monet-field-1-end-of-summer-900.webp 900w, assets/img/monet-field-1-end-of-summer-1600.webp 1600w" imagesizes="(max-width: 599px) 560px, 1100px">
   <!-- Set before the page paints. "seedling-hint": the name shows beside the seedling, then folds in.
@@ -60,7 +60,8 @@
       <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.8 1.7" result="ga"/>
       <feComposite in="d" in2="ga" operator="in"/>
     </filter>
-    <filter id="thread-cream" filterUnits="userSpaceOnUse" x="-40" y="-40" width="4000" height="1400">
+    <!-- Sized to the thread itself: a larger area is too big for some browsers (Safari on iPad draws nothing) -->
+    <filter id="thread-cream" x="-3%" y="-40%" width="106%" height="180%">
       <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="6" result="w"/>
       <feDisplacementMap in="SourceGraphic" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G" result="d"/>
       <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="3" result="g"/>
@@ -1148,7 +1149,7 @@
   <script src="assets/vendor/gsap.min.js" defer></script>
   <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
   <script src="assets/home-music.js?v=2026-11-27i" defer></script>
-  <script src="assets/home.js?v=2026-11-28a" defer></script>
+  <script src="assets/home.js?v=2026-11-28c" defer></script>
   <script src="assets/sheet.js?v=2026-11-28a" defer></script>
 </body>
 </html>

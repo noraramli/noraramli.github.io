@@ -125,6 +125,45 @@
     }, 500);
   }
 
+  /* ---------- Phones: the window as a picture on the page ----------
+     A phone scrolls in its own way, and a scene that takes the scrolling over feels heavy
+     under the thumb. So on phones the window simply sits on the page: once it is on screen,
+     its four paintings turn by themselves, about two seconds each, the season, Monet's line
+     and the credit changing with them, and it rests on the last. Scrolling stays the phone's. */
+  function turnSeasons() {
+    arrival.classList.add("is-turning");
+    var timers = [];
+    var started = false;
+    function at(i) {
+      showSeason(seasons[i][0] + 0.01);
+      all(".season-ticks i").forEach(function (tick, k) { tick.style.setProperty("--filled", k < i ? 1 : k === i ? 1 : 0); });
+    }
+    function begin() {
+      if (started) return;
+      started = true;
+      at(0);
+      [1, 2, 3].forEach(function (i) { timers.push(setTimeout(function () { at(i); }, i * 2200)); });
+    }
+    var watch = window.IntersectionObserver && new IntersectionObserver(function (entries) {
+      // waits for the arrival (first visit), then for the window to be well in view
+      if (entries[0].isIntersecting && !root.classList.contains("arriving")) { watch.disconnect(); begin(); }
+    }, { threshold: 0.5 });
+    if (watch) {
+      var glass = $(".win-glass");
+      var look = setInterval(function () {
+        if (root.classList.contains("arriving")) return;
+        clearInterval(look);
+        watch.observe(glass);
+      }, 300);
+      timers.push(look);
+    } else begin();
+    return function () {
+      timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
+      if (watch) watch.disconnect();
+      arrival.classList.remove("is-turning");
+    };
+  }
+
   /* Once a visitor has begun, the scene carries on by itself at a steady pace: the window
      rises, and each season takes about two seconds. Scrolling only hurries it along or
      turns it back. It ends with the last season: passing through the glass is the visitor's
@@ -168,6 +207,15 @@
         last = now;
         return;
       }
+      // And back: from the green, the first step up is the cue to draw back out of the glass to
+      // the window at rest, at the same steady pace, never stopping halfway
+      if (now < last - 1 && at > 8.45 && at < 11 && Math.abs(now - y) > 4) {
+        passing = "back";
+        driving = performance.now();
+        y = now;
+        last = now;
+        return;
+      }
       if (!driving || Math.abs(now - y) > 4) {
         turnedBack = now < last - 1;
         // through the glass, it picks up again almost at once, so the painting never hangs half-green
@@ -186,6 +234,14 @@
       // Past the last season it waits; but once a visitor has set off through the glass, it finishes
       // Once the seasons have turned, the window rests until the visitor scrolls on. From the
       // first step through the glass it carries on into the green and never stops halfway
+      if (passing === "back") {
+        var rest = trigger.start + 8.32 / play.duration() * length;
+        if (at <= 8.32) { passing = false; driving = 0; turnedBack = true; settling = performance.now() + 700; window.scrollTo(0, rest); return; }
+        if (!driving) driving = performance.now();
+        y -= 1.9 * Math.min(1, (performance.now() - driving) / 400) * Math.min(delta, 50) / 1000 * length / play.duration();
+        window.scrollTo(0, Math.max(rest, y));
+        return;
+      }
       if (passing) {
         if (at >= 11) { passing = false; driving = 0; settling = performance.now() + 700; window.scrollTo(0, trigger.end + 1); return; }
         if (!driving) driving = performance.now();
@@ -1142,7 +1198,8 @@
   if (window.gsap && window.ScrollTrigger) {
     window.gsap.registerPlugin(window.ScrollTrigger);
     window.ScrollTrigger.config({ ignoreMobileResize: true });
-    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 480px)", playScene);
+    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 600px)", playScene);
+    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (max-width: 599px)", turnSeasons);
     window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 900px)", playBridge);
     window.gsap.matchMedia()
       .add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 900px)", playThread)
@@ -1259,13 +1316,34 @@
         return wait(400);
       })
       .then(function () {
-        // The window, line by line
+        // The window, line by line. On touch screens the lines are drawn as clean graphite on a
+        // copy, while the grained window is prepared once, out of sight; then the grain settles
+        // over the drawing. Redrawing the grain on every frame is what made phones stutter.
+        var sash = $(".win-sash");
+        var plain = null;
+        var lines = frame;
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+          plain = sash.cloneNode(true);
+          plain.classList.add("win-sash-plain");
+          Array.prototype.forEach.call(plain.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
+          sash.parentNode.insertBefore(plain, sash.nextSibling);
+          sash.style.opacity = "0";
+          frame.forEach(function (path) { path.classList.add("is-drawing"); });
+          lines = all(".win-sash-plain .win-frame .win-draw");
+        }
         var at = 0;
-        frame.forEach(function (path, i) {
+        lines.forEach(function (path, i) {
           draw(path, Math.min(1500, 300 + path.getTotalLength() * 1.2), at);
           at += i < 4 ? 420 : 150;
         });
-        return wait(at + 900);
+        return wait(at + 300).then(function () {
+          if (!plain) return wait(600);
+          sash.style.transition = "opacity 0.9s ease";
+          sash.style.opacity = "";
+          plain.style.transition = "opacity 0.9s ease";
+          plain.style.opacity = "0";
+          return wait(950).then(function () { plain.remove(); sash.style.transition = ""; });
+        });
       })
       .then(function () {
         // Then the light, the shading, the paint behind the glass, and the shelf with all it holds, together
