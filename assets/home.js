@@ -535,15 +535,15 @@
       threadSvg.parentNode.insertBefore(copy, threadSvg.nextSibling);
       grainThread = copy.querySelector(".thread-line");
       grainThread.classList.replace("thread-line", "thread-line-grain");
+      // Each sketch's grained copy is a picture of its own, laid exactly over the sketch, so that
+      // fading it in costs the iPad nothing (as with the window)
       all(".habit-sketch").forEach(function (sketch) {
-        var drawn = sketch.querySelector("g[filter]");
-        if (!drawn) return;
-        var grain = drawn.cloneNode(true);
-        grain.setAttribute("class", "grain-layer");
+        var grain = sketch.cloneNode(true);
+        grain.classList.add("grain-layer");
         Array.prototype.forEach.call(grain.querySelectorAll(".habit-line"), function (line) { line.setAttribute("class", "habit-line-grain"); });
-        drawn.removeAttribute("filter");
-        drawn.setAttribute("class", "plain-layer");
-        sketch.appendChild(grain);
+        Array.prototype.forEach.call(sketch.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
+        sketch.classList.add("plain-layer");
+        sketch.parentNode.insertBefore(grain, sketch.nextSibling);
       });
     } else if (touch) {
       grainThread = $(".thread-line-grain");
@@ -567,6 +567,15 @@
         habit.style.setProperty("--y", points[i][1] + "px");
       });
       if (grainThread) setTimeout(function () { grainThread.setAttribute("d", thread.getAttribute("d")); });
+      setTimeout(function () {
+        all(".habit-sketch.grain-layer").forEach(function (grain) {
+          var sketch = grain.previousElementSibling;
+          grain.style.left = sketch.offsetLeft + "px";
+          grain.style.top = sketch.offsetTop + "px";
+          grain.style.width = sketch.offsetWidth + "px";
+          grain.style.height = sketch.offsetHeight + "px";
+        });
+      });
       thread.setAttribute("d",
         "M-20 " + (low - 70) +
         " C" + points[0][0] * 0.45 + " " + (low - 70) + " " + (points[0][0] - reach * 0.6) + " " + low + " " + points[0].join(" ") +

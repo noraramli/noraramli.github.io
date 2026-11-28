@@ -484,7 +484,7 @@ html {
   --win-h: min(79svh, 58vw, 1060px);
 
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
   padding-bottom: 0;
 }
 
@@ -807,7 +807,7 @@ html {
   position: relative;
   z-index: 1;
   margin-top: -100vh;
-  margin-top: -100svh;
+  margin-top: -100dvh;
 }
 
 .how-place.is-beneath {
@@ -937,7 +937,7 @@ html {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  height: 100svh;
+  height: 100dvh;
   padding: 76px 4vw 16px;
 }
 
@@ -2023,7 +2023,7 @@ html {
 
 .home-about.is-scene {
   min-height: 100vh;
-  min-height: 100svh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -2640,8 +2640,16 @@ main h2[tabindex="-1"]:focus {
   opacity: 0;
 }
 
-svg.grain-layer {
+svg.grain-layer,
+svg.plain-layer {
   will-change: opacity;
+}
+
+/* A sketch's grained copy lies exactly over the sketch (placed by assets/home.js) */
+.habit-sketch.grain-layer {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
 }
 
 .how.is-grained .grain-layer {
@@ -2650,6 +2658,6 @@ svg.grain-layer {
 }
 
 .how.is-grained .plain-layer {
-  opacity: 0;
+  opacity: 0 !important; /* over the drawing's own "fully shown" */
   transition: opacity 0.8s ease;
 }
