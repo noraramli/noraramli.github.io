@@ -1173,7 +1173,68 @@
      The mantel, the writing desk and the toy chest each have a quiet life (flames, glows, her
      hand). While a scene is off screen it rests, so the browser has nothing to redraw there. */
   if (window.IntersectionObserver) {
-    var stages = all(".win-room, .desk, .playroom");
+    // Mistelbrook's map lies folded until it is half on screen, then unfolds, once
+    // (for visitors who reduce motion, it simply lies open)
+    var mapRoom = $(".mistel");
+    var mapArt = mapRoom && mapRoom.querySelector(".mb-scene-link");
+    // The visitor may fold it again, and unfold it, with the button beneath it or by choosing
+    // the folded map; once open, choosing the map opens Mistelbrook on the sheet
+    var folder = mapRoom && mapRoom.querySelector(".mb-fold");
+    function setFolded(folded) {
+      mapRoom.classList.toggle("is-folded", folded);
+      if (folder) folder.textContent = folded ? "Unfold the map" : "Fold the map";
+    }
+    if (folder) {
+      folder.hidden = false;
+      folder.addEventListener("click", function () { setFolded(!mapRoom.classList.contains("is-folded")); });
+      mapArt.addEventListener("click", function (event) {
+        if (!mapRoom.classList.contains("is-folded")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        setFolded(false);
+      });
+    }
+    if (mapArt && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      mapRoom.classList.add("is-ready");
+      setFolded(true);
+      var unfold = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        unfold.disconnect();
+        mapRoom.classList.add("is-seen");
+        setFolded(false);
+      }, { threshold: 0.5 });
+      unfold.observe(mapArt);
+
+      // Footprints along the way from the house, left and right in turn, each pointing the way it walks
+      var walk = mapRoom.querySelector(".mb-walk");
+      var prints = mapRoom.querySelector(".mb-prints");
+      if (walk && prints && walk.getTotalLength) {
+        var NS = "http://www.w3.org/2000/svg";
+        var length = walk.getTotalLength();
+        var steps = 0;
+        for (var at = 10; at < length - 6; at += 15) {
+          var here = walk.getPointAtLength(at);
+          var ahead = walk.getPointAtLength(at + 1);
+          var angle = Math.atan2(ahead.y - here.y, ahead.x - here.x);
+          var side = steps % 2 ? 4.2 : -4.2;
+          var x = here.x - Math.sin(angle) * side;
+          var y = here.y + Math.cos(angle) * side;
+          var foot = document.createElementNS(NS, "path");
+          // a sole and a heel, drawn pointing up, then turned to face along the way
+          foot.setAttribute("d", "M0 -5.2 C1.7 -5.2 2 -2.6 1.6 -0.6 C1.3 0.6 -1.3 0.6 -1.6 -0.6 C-2 -2.6 -1.7 -5.2 0 -5.2 Z M-1.2 1.6 C-1.2 0.9 1.2 0.9 1.2 1.6 C1.2 3.6 -1.2 3.6 -1.2 1.6 Z");
+          foot.setAttribute("class", "mb-print");
+          foot.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + (angle * 180 / Math.PI + 90).toFixed(1) + ") scale(1.6)");
+          foot.style.setProperty("--step", steps);
+          prints.appendChild(foot);
+          steps += 1;
+        }
+        // the walk takes 21 seconds whatever its length, then a rest at the mill before setting out
+        // again (the whole round is 28 seconds, in assets/home.css)
+        mapRoom.style.setProperty("--step-gap", (21 / steps).toFixed(3) + "s");
+      }
+    }
+
+    var stages = all(".win-room, .desk, .playroom, .mistel");
     var watch = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { entry.target.classList.toggle("is-offstage", !entry.isIntersecting); });
     }, { rootMargin: "100px 0px" });
