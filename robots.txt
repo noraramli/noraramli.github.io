@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://noraramli.github.io/sitemap.xml
