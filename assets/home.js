@@ -18,14 +18,12 @@
   /* ---------- Header: turns solid once the page moves under it ---------- */
 
   var header = $(".site-header");
-  var solidFrom = 24; // while the window scene plays, only after the scene has ended
   function settleHeader() {
-    if (blind) return; // stepping back out through the library window, which sets it itself
-    header.classList.toggle("is-solid", window.scrollY > solidFrom);
-    // Over a green band (once it has turned green) the header goes green too
+    header.classList.toggle("is-solid", window.scrollY > 24);
+    // Over a green band the header goes green too
     header.classList.toggle("on-forest", all("[data-forest]").some(function (band) {
       var box = band.getBoundingClientRect();
-      return box.top <= 34 && box.bottom >= 34 && !band.classList.contains("is-away");
+      return box.top <= 34 && box.bottom >= 34;
     }));
   }
   window.addEventListener("scroll", settleHeader, { passive: true });
@@ -60,13 +58,6 @@
   setClock();
   setInterval(setClock, 20000);
 
-  /* ---------- The screen's real height ----------
-     The scenes are exactly one screen tall. Browsers on tablets and phones disagree about what
-     "one screen" means while their toolbars come and go, so the page measures it itself. */
-  function measureScreen() { root.style.setProperty("--screen-h", window.innerHeight + "px"); }
-  measureScreen();
-  window.addEventListener("resize", measureScreen);
-
   /* ---------- Pencil: draw one line from its start to its end ---------- */
 
   function draw(path, duration, delay) {
@@ -83,10 +74,11 @@
     return duration + (delay || 0);
   }
 
-  /* ---------- The window, played by scrolling ----------
-     The scene holds still while scrolling lifts the masthead away, raises the
-     window, turns the seasons, and at last passes through the glass. Skipped for
-     visitors who reduce motion and on very short screens: the page stays still. */
+  /* ---------- The window ----------
+     It sits on the page like a picture, on every device, and scrolling stays the visitor's own.
+     Its four paintings turn by themselves, three seconds each, round and round for as long as
+     the window is on screen, the credit beneath changing with them. For visitors who reduce
+     motion, the page stays still. */
 
   var arrival = $(".arrival");
   var paints = all(".season-paint");
@@ -103,458 +95,71 @@
     });
   }
 
-  // Where each season begins and ends on the scene's own clock
-  var seasons = [[1.2, 3], [3, 4.8], [4.8, 6.6], [6.6, 8.4]];
-  var seasonNow = 0;
-
-  function showSeason(time) {
-    var index = 0;
-    seasons.forEach(function (span, i) {
-      if (time >= span[0]) index = i;
-      var filled = Math.max(0, Math.min(1, (time - span[0]) / (span[1] - span[0])));
-      all(".season-ticks i")[i].style.setProperty("--filled", filled);
-    });
-    // The line for this season; none before the first or once the glass is near
-    all(".sky-line").forEach(function (line, i) {
-      line.classList.toggle("is-shown", i === index && time >= 1.1 && time < 8.45);
-    });
-    $(".sky").classList.toggle("is-waiting", time < 1.1);
-    paints.forEach(function (paint, i) { paint.classList.toggle("is-shown", i <= index); });
-    if (index === seasonNow) return;
-    seasonNow = index;
-    var credits = all(".win-credit-line");
-    credits.forEach(function (credit, i) { credit.classList.toggle("is-now", i === index); });
-    var name = $(".season-name");
-    name.classList.add("is-changing");
-    setTimeout(function () {
-      name.textContent = credits[seasonNow].dataset.season;
-      name.classList.remove("is-changing");
-    }, 500);
-  }
-
-  /* ---------- Phones: the window as a picture on the page ----------
-     A phone scrolls in its own way, and a scene that takes the scrolling over feels heavy
-     under the thumb. So on phones the window simply sits on the page: once it is on screen,
-     its four paintings turn by themselves, about two seconds each, the season, Monet's line
-     and the credit changing with them, and it rests on the last. Scrolling stays the phone's. */
   function turnSeasons() {
+    var credits = all(".win-credit-line");
+    var now = 0;
+    var timer;
+    var inView = false;
+
+    // The next painting fades in over the last one, which stays beneath it until it is covered
+    function show(index) {
+      paints.forEach(function (paint, i) {
+        paint.classList.toggle("is-last", i === now && i !== index);
+        paint.classList.toggle("is-now", i === index);
+      });
+      credits.forEach(function (credit, i) { credit.classList.toggle("is-now", i === index); });
+      now = index;
+    }
+
+    function turn() {
+      var next = (now + 1) % paints.length;
+      if (paints[next].complete && paints[next].naturalWidth) show(next); // else it is still on its way: wait for it
+      timer = setTimeout(turn, 3000);
+    }
+
+    // The paintings rest while the window is off screen or the tab is hidden
+    function settle() {
+      clearTimeout(timer);
+      if (inView && !document.hidden && !root.classList.contains("is-loading")) timer = setTimeout(turn, 3000);
+    }
+
+    show(0);
     arrival.classList.add("is-turning");
-    var timers = [];
-    var started = false;
-    function at(i) {
-      showSeason(seasons[i][0] + 0.01);
-      all(".season-ticks i").forEach(function (tick, k) { tick.style.setProperty("--filled", k < i ? 1 : k === i ? 1 : 0); });
-    }
-    function begin() {
-      if (started) return;
-      started = true;
-      at(0);
-      [1, 2, 3].forEach(function (i) { timers.push(setTimeout(function () { at(i); }, i * 2200)); });
-    }
-    var watch = window.IntersectionObserver && new IntersectionObserver(function (entries) {
-      // waits for the arrival (first visit), then for the window to be well in view
-      if (entries[0].isIntersecting && !root.classList.contains("arriving")) { watch.disconnect(); begin(); }
-    }, { threshold: 0.5 });
-    if (watch) {
-      var glass = $(".win-glass");
-      var look = setInterval(function () {
-        if (root.classList.contains("arriving")) return;
-        clearInterval(look);
-        watch.observe(glass);
-      }, 300);
-      timers.push(look);
-    } else begin();
+    var watch = new IntersectionObserver(function (entries) {
+      inView = entries[entries.length - 1].isIntersecting;
+      settle();
+    });
+    watch.observe($(".win-glass"));
+    document.addEventListener("visibilitychange", settle);
+    var lifted = new MutationObserver(function () { // once, as the loading page lifts
+      if (root.classList.contains("is-loading")) return;
+      lifted.disconnect();
+      settle();
+    });
+    if (root.classList.contains("is-loading")) lifted.observe(root, { attributes: true, attributeFilter: ["class"] });
+
     return function () {
-      timers.forEach(function (t) { clearTimeout(t); clearInterval(t); });
-      if (watch) watch.disconnect();
+      clearTimeout(timer);
+      watch.disconnect();
+      lifted.disconnect();
+      document.removeEventListener("visibilitychange", settle);
+      show(0);
       arrival.classList.remove("is-turning");
     };
   }
 
-  /* Once a visitor has begun, the scene carries on by itself at a steady pace: the window
-     rises, and each season takes about two seconds. Scrolling only hurries it along or
-     turns it back. It ends with the last season: passing through the glass is the visitor's
-     own choice. The Pause button holds it. */
-  function carryOn(play) {
-    var button = $(".guide-pause");
-    var paused = false;
-    var driving = 0;      // when it last set off, or 0 while the visitor is moving the page
-    var quietUntil = 0;   // waits a moment after the visitor's own scrolling
-    var turnedBack = false;
-    var passing = false;  // through the glass and into About, by itself, once the visitor scrolls on
-    var y = window.scrollY;
-    var last = y;
-
-    function atNow() {
-      var trigger = play.scrollTrigger;
-      return (window.scrollY - trigger.start) / (trigger.end - trigger.start) * play.duration();
-    }
-
-    // While it passes through the glass, the page is the scene's: the visitor's own scrolling waits
-    // (and for a moment after arriving, so the last of a flick does not carry About away unread)
-    var settling = 0;
-    function hold(event) { if (passing || performance.now() < settling) event.preventDefault(); }
-
-    function handOver(wait) {
-      driving = 0;
-      quietUntil = Math.max(quietUntil, performance.now() + wait);
-    }
-
-    function touched() { if (!passing) handOver(500); }
-
-    function scrolled() {
-      var now = window.scrollY;
-      if (passing) { last = now; return; }
-      // After the seasons, the first step down is the cue: it carries on into About without stopping
-      var at = atNow();
-      if (now > last + 1 && at >= 8.2 && at < 11 && Math.abs(now - y) > 4) {
-        passing = true;
-        driving = performance.now();
-        y = now;
-        last = now;
-        return;
-      }
-      // And back: from the green, the first step up is the cue to draw back out of the glass to
-      // the window at rest, at the same steady pace, never stopping halfway
-      if (now < last - 1 && at > 8.45 && at < 11 && Math.abs(now - y) > 4) {
-        passing = "back";
-        driving = performance.now();
-        y = now;
-        last = now;
-        return;
-      }
-      if (!driving || Math.abs(now - y) > 4) {
-        turnedBack = now < last - 1;
-        // through the glass, it picks up again almost at once, so the painting never hangs half-green
-        var trigger = play.scrollTrigger;
-        var through = trigger && (now - trigger.start) / (trigger.end - trigger.start) * play.duration() > 8.3;
-        handOver(turnedBack ? 2500 : through ? 120 : 500);
-      }
-      last = now;
-    }
-
-    function step(time, delta) {
-      var trigger = play.scrollTrigger;
-      var length = trigger.end - trigger.start;
-      var at = (window.scrollY - trigger.start) / length * play.duration();
-      $(".guide").classList.toggle("is-done", at >= 8.2);
-      // Past the last season it waits; but once a visitor has set off through the glass, it finishes
-      // Once the seasons have turned, the window rests until the visitor scrolls on. From the
-      // first step through the glass it carries on into the green and never stops halfway
-      if (passing === "back") {
-        var rest = trigger.start + 8.32 / play.duration() * length;
-        if (at <= 8.32) { passing = false; driving = 0; turnedBack = true; settling = performance.now() + 700; window.scrollTo(0, rest); return; }
-        if (!driving) driving = performance.now();
-        y -= 1.9 * Math.min(1, (performance.now() - driving) / 400) * Math.min(delta, 50) / 1000 * length / play.duration();
-        window.scrollTo(0, Math.max(rest, y));
-        return;
-      }
-      if (passing) {
-        if (at >= 11) { passing = false; driving = 0; settling = performance.now() + 700; window.scrollTo(0, trigger.end + 1); return; }
-        if (!driving) driving = performance.now();
-        y += 1.1 * Math.min(1, (performance.now() - driving) / 500) * Math.min(delta, 50) / 1000 * length / play.duration();
-        window.scrollTo(0, y);
-        return;
-      }
-      var waiting = at >= 11 || (at >= 8.3 && (at < 8.36 || turnedBack));
-      if (paused || document.hidden || at < 0.1 || waiting || performance.now() < quietUntil ||
-          root.classList.contains("arriving") || document.activeElement.closest(".win-credit")) {
-        driving = 0;
-        return;
-      }
-      if (!driving) { driving = performance.now(); y = window.scrollY; }
-      var pace = at < 1.2 ? 0.75 : at < 8.4 ? 0.9 : 0.9; // the window rises; about two seconds a season; through the glass
-      var ease = Math.min(1, (performance.now() - driving) / 700); // sets off gently
-      y += pace * ease * Math.min(delta, 50) / 1000 * length / play.duration();
-      window.scrollTo(0, y);
-    }
-
-    function togglePause() {
-      paused = !paused;
-      button.textContent = paused ? "Play" : "Pause";
-    }
-
-    var inputs = ["wheel", "touchstart", "touchmove", "keydown"];
-    inputs.forEach(function (name) { window.addEventListener(name, touched, { passive: true }); });
-    window.addEventListener("wheel", hold, { passive: false });
-    window.addEventListener("touchmove", hold, { passive: false });
-    window.addEventListener("scroll", scrolled, { passive: true });
-    button.addEventListener("click", togglePause);
-    window.gsap.ticker.add(step);
-
-    return function () {
-      window.gsap.ticker.remove(step);
-      inputs.forEach(function (name) { window.removeEventListener(name, touched); });
-      window.removeEventListener("wheel", hold);
-      window.removeEventListener("touchmove", hold);
-      window.removeEventListener("scroll", scrolled);
-      button.removeEventListener("click", togglePause);
-    };
-  }
-
-  function playScene() {
-    var gsap = window.gsap;
-    var stacked = window.matchMedia("(max-width: 899px), (max-aspect-ratio: 6 / 5)");
-    var windowMove = $(".win-move");
-    arrival.classList.add("is-pinned");
-
-    // The next scene lies beneath the end of this one, unseen until the green has come
-    $(".how-place").classList.add("is-beneath");
-    function showHow(show) {
-      how.classList.toggle("is-away", !show);
-      if ($(".home-about")) $(".home-about").classList.toggle("is-away", !show);
-      header.classList.toggle("is-aside", !show && play && play.time() > 9.2);
-      settleHeader();
-      how.dispatchEvent(new Event(show ? "seen" : "unseen"));
-    }
-
-    // How far the window travels from its place under the masthead, and how large it must
-    // grow for the glass to pass every edge of the screen
-    function place() {
-      var height = windowMove.offsetHeight;
-      var from = $(".win").offsetTop;
-      var screen = arrival.offsetHeight;
-      var to = stacked.matches ? 132 : 68 + Math.max(8, (screen - 68 - 40 - height) / 2);
-      arrival.style.setProperty("--sky-top", to + height * 0.975 + 14 + "px");
-      return {
-        rise: to - from,
-        grow: 2.6 * Math.max(window.innerWidth / $(".win-glass").offsetWidth, screen / $(".win-glass").offsetHeight)
-      };
-    }
-
-    gsap.set(".season, .win-credit", { autoAlpha: 0 });
-
-    var play = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        id: "window",
-        trigger: arrival,
-        start: "top top",
-        end: function () { return "+=" + window.innerHeight * (stacked.matches ? 4 : 4.6); },
-        scrub: 0.8,
-        pin: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onRefresh: function (self) { solidFrom = self.end; settleHeader(); showHow(self.progress === 1); },
-        onLeave: function () { showHow(true); },
-        onEnterBack: function () { showHow(false); },
-        onUpdate: function (self) { $(".guide").classList.toggle("is-under-way", self.progress > 0.03); }
-      },
-      onUpdate: function () {
-        showSeason(play.time());
-        // the menu steps aside while the painting fills the screen
-        header.classList.toggle("is-aside", play.time() > 9.2 && how.classList.contains("is-away"));
-      }
-    });
-
-    // Fades something away, and back again when scrolled back
-    function leave(selector, at, seconds, more) {
-      gsap.set(selector, { autoAlpha: 1, y: 0 });
-      play.fromTo(selector, { autoAlpha: 1, y: 0 },
-        Object.assign({ autoAlpha: 0, duration: seconds, immediateRender: false }, more), at);
-    }
-
-    // The masthead lifts away; the window rises
-    leave(".arrival .hero", 0, 0.8, { y: function () { return -window.innerHeight * 0.12; }, ease: "power1.in" });
-    play.to(windowMove, { y: function () { return place().rise; }, duration: 1.2, ease: "power2.inOut" }, 0)
-      .to(".season, .win-credit", { autoAlpha: 1, duration: 0.3 }, 0.95);
-
-    // Through the glass: the room fades, the painting fills the screen, and its light deepens
-    // into the green of the next scene
-    play.to(".season, .win-credit", { autoAlpha: 0, duration: 0.3 }, 8.4);
-    leave(".win-room", 8.45, 0.4);
-    leave(".win-sash", 8.9, 0.5);
-    leave(".win-glow", 8.6, 0.6);
-    leave(".guide", 8.6, 0.3);
-    play.to(windowMove, { scale: function () { return place().grow; }, duration: 1.8, ease: "power1.in" }, 8.7)
-      .fromTo(".wash", { opacity: 0 }, { opacity: 1, duration: 1, ease: "sine.inOut", immediateRender: false }, 9.9)
-      .set({}, {}, 11);
-
-    showSeason(0);
-    var stopCarrying = carryOn(play);
-
-    return function () { // the screen changed so much that the still page suits it better
-      stopCarrying();
-      $(".how-place").classList.remove("is-beneath");
-      how.classList.remove("is-away");
-      header.classList.remove("is-aside");
-      arrival.classList.remove("is-pinned");
-      solidFrom = 24;
-      settleHeader();
-    };
-  }
-
   /* ---------- Three habits, one thread ----------
-     Wider screens: the scene holds still while the page washes to green and the
-     thread draws itself across. Phones: each sketch draws itself once it is seen. */
+     Wider screens: the thread laid across the screen, with a habit at each of three points.
+     Phones: the three in order. Scrolling passes through it as through any other part. */
 
   var how = $(".how");
   var habits = all(".habit");
 
-  /* ---------- From About to How I work: a quick change of scene ----------
-     About fills the screen and rests while it is read. As soon as the visitor scrolls on,
-     its words fade in half a second and the page moves, unseen on the plain green, to How I
-     work, whose heading and thread then begin in the same place. Wider screens only. */
-
-  function playBridge() {
-    var gsap = window.gsap;
-    var about = $(".home-about");
-    if (!about) return;
-    about.classList.add("is-scene");
-    var words = about.querySelectorAll(".home-about-head, .fields, .home-about-more, .about-scroll");
-    var changing = false;
-
-    function howTop() { return how.getBoundingClientRect().top + window.scrollY; }
-
-    function change() {
-      if (changing || jumping) return;
-      changing = true;
-      gsap.to(words, { autoAlpha: 0, duration: 0.45, ease: "power1.out", onComplete: function () {
-        window.scrollTo({ top: howTop(), behavior: "instant" });
-        how.dispatchEvent(new Event("arrived"));
-        gsap.set(words, { clearProps: "opacity,visibility" });
-        changing = false;
-      } });
-    }
-
-    var trigger = window.ScrollTrigger.create({
-      trigger: about,
-      start: "top top",
-      end: function () { return "+=" + window.innerHeight * 0.5; },
-      pin: true,
-      onUpdate: function (self) { if (self.direction > 0 && self.progress > 0.12) change(); }
-    });
-    return function () { trigger.kill(); about.classList.remove("is-scene"); gsap.set(words, { clearProps: "all" }); };
-  }
-
-  /* ---------- From How I work to the library: stepping back out through a window ----------
-     Once the thread has been seen and the visitor scrolls on, the page moves to the library,
-     so close to its little arched window that the green glass fills the screen, as if still in
-     How I work. Then it draws back, the reverse of passing through the painting at the top:
-     the glass becomes a window, and the library stands around it. Wider screens only. */
-
-  var blind = null;     // the library, while the page steps back out (null otherwise)
-  var blindLift = null; // the step back, finished at once if the menu is used meanwhile
-  function liftBlind() {
-    var gsap = window.gsap;
-    var library = $(".library");
-    var frame = library && library.querySelector(".library-window");
-    if (!library || !frame || blind || jumping) return;
-    blind = library;
-    var glass = frame.querySelector(".lw-glass");
-    var sash = frame.querySelector(".lw-sash");
-
-    // the window comes to rest a little below the header, the library's heading beneath it
-    var target = frame.getBoundingClientRect().top + window.scrollY - 104;
-    function hold(event) { event.preventDefault(); }
-    function keep() { if (Math.abs(window.scrollY - target) > 1) window.scrollTo({ top: target, behavior: "instant" }); }
-    window.addEventListener("wheel", hold, { passive: false });
-    window.addEventListener("touchmove", hold, { passive: false });
-    window.addEventListener("scroll", keep);
-    window.scrollTo({ top: target, behavior: "instant" });
-
-    // The glass, where it will rest: its arch (centre and radius) and its foot
-    var g = glass.getBoundingClientRect();
-    var lib = library.getBoundingClientRect();
-    var r = g.width / 2;
-    var arch = { x: g.left + r, y: g.top + r, bottom: g.bottom, left: g.left, right: g.right };
-    var origin = { x: arch.x, y: g.top + g.height * 0.62 };
-    function inside(px, py, scale) {
-      var x = origin.x + (px - origin.x) / scale;
-      var y = origin.y + (py - origin.y) / scale;
-      if (y > arch.bottom || x < arch.left || x > arch.right) return false;
-      return y >= arch.y || Math.hypot(x - arch.x, y - arch.y) <= r;
-    }
-    var vw = window.innerWidth, vh = window.innerHeight;
-    function covers(scale) {
-      return [[0, 0], [vw, 0], [0, vh], [vw, vh]].every(function (p) { return inside(p[0], p[1], scale); });
-    }
-    var start = 2;
-    while (!covers(start) && start < 80) start *= 1.15;
-    start *= 1.04;
-
-    // Only a light copy of the window travels (its pencil texture left off, so the browser can
-    // keep up at every size); the library itself fades in around it as it draws back.
-    var w = frame.getBoundingClientRect();
-    var fly = frame.cloneNode(true);
-    fly.removeAttribute("class");
-    fly.classList.add("library-window", "lw-fly");
-    Array.prototype.forEach.call(fly.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
-    var clip = fly.querySelector("clipPath");
-    if (clip) { clip.id = "lw-clip-fly"; fly.querySelector(".lw-paint").setAttribute("clip-path", "url(#lw-clip-fly)"); }
-    fly.style.left = w.left + "px";
-    fly.style.top = w.top + "px";
-    fly.style.width = w.width + "px";
-    fly.style.height = w.height + "px";
-    fly.style.transformOrigin = (origin.x - w.left) + "px " + (origin.y - w.top) + "px";
-    document.body.appendChild(fly);
-    var flyGlass = fly.querySelector(".lw-glass");
-    var flySash = fly.querySelector(".lw-sash");
-
-    // Drawn back at an even pace to the eye: the scale falls by the same proportion each moment
-    var view = { k: 1, scale: start };
-    function place() {
-      view.scale = Math.pow(start, view.k);
-      fly.style.transform = "scale(" + view.scale + ")";
-      header.classList.remove("is-solid"); // no ground behind it meanwhile: the scene shows through
-      header.classList.toggle("on-forest", inside(24, 34, view.scale) && inside(vw - 24, 34, view.scale));
-    }
-    gsap.set(library, { autoAlpha: 0 });
-    gsap.set(flySash, { opacity: 0 });
-    gsap.set(flyGlass, { opacity: 1 });
-    place();
-
-    blindLift = gsap.timeline({
-      onComplete: function () {
-        window.removeEventListener("wheel", hold);
-        window.removeEventListener("touchmove", hold);
-        window.removeEventListener("scroll", keep);
-        keep();
-        gsap.set(library, { clearProps: "opacity,visibility" });
-        fly.remove();
-        blind = null; blindLift = null;
-        settleHeader();
-      }
-    });
-    blindLift.to(view, { k: 0, duration: 2.6, ease: "sine.inOut", onUpdate: place }, 0.1)
-      .to(flyGlass, { opacity: 0, duration: 1.4, ease: "sine.inOut" }, 0.5) // the green gives way to late summer
-      .to(flySash, { opacity: 0.85, duration: 0.8, ease: "sine.inOut" }, 1.6)
-      .to(library, { autoAlpha: 1, duration: 1.1, ease: "sine.inOut" }, 1.5); // the library comes into view around it
-  }
-
-  function playThread() {
-    var gsap = window.gsap;
+  // Wider screens: the thread runs across the screen, a habit hanging from each of three points
+  function layThread() {
     var board = $(".habits");
     var thread = $(".thread-line");
-    how.classList.add("is-pinned");
-
-    // On touch screens the thread and the sketches draw as clean lines; a grained copy of each,
-    // prepared once, then settles over them (redrawing the grain on every frame made iPads
-    // stutter). Computers draw with the grain throughout.
-    var grainThread = null;
-    var touch = !window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (touch && !how.querySelector(".grain-layer")) {
-      var threadSvg = thread.closest("svg");
-      var copy = threadSvg.cloneNode(true);
-      copy.classList.add("grain-layer");
-      threadSvg.classList.add("plain-layer");
-      Array.prototype.forEach.call(threadSvg.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
-      threadSvg.parentNode.insertBefore(copy, threadSvg.nextSibling);
-      grainThread = copy.querySelector(".thread-line");
-      grainThread.classList.replace("thread-line", "thread-line-grain");
-      // Each sketch's grained copy is a picture of its own, laid exactly over the sketch, so that
-      // fading it in costs the iPad nothing (as with the window)
-      all(".habit-sketch").forEach(function (sketch) {
-        var grain = sketch.cloneNode(true);
-        grain.classList.add("grain-layer");
-        Array.prototype.forEach.call(grain.querySelectorAll(".habit-line"), function (line) { line.setAttribute("class", "habit-line-grain"); });
-        Array.prototype.forEach.call(sketch.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
-        sketch.classList.add("plain-layer");
-        sketch.parentNode.insertBefore(grain, sketch.nextSibling);
-      });
-    } else if (touch) {
-      grainThread = $(".thread-line-grain");
-    }
+    how.classList.add("is-laid");
 
     // The thread is measured to the screen: down to the first habit, up over the second,
     // down to the third, leaving room for the words above and below
@@ -573,16 +178,6 @@
         habit.style.setProperty("--x", [17, 50, 83][i] + "%");
         habit.style.setProperty("--y", points[i][1] + "px");
       });
-      if (grainThread) setTimeout(function () { grainThread.setAttribute("d", thread.getAttribute("d")); });
-      setTimeout(function () {
-        all(".habit-sketch.grain-layer").forEach(function (grain) {
-          var sketch = grain.previousElementSibling;
-          grain.style.left = sketch.offsetLeft + "px";
-          grain.style.top = sketch.offsetTop + "px";
-          grain.style.width = sketch.offsetWidth + "px";
-          grain.style.height = sketch.offsetHeight + "px";
-        });
-      });
       thread.setAttribute("d",
         "M-20 " + (low - 70) +
         " C" + points[0][0] * 0.45 + " " + (low - 70) + " " + (points[0][0] - reach * 0.6) + " " + low + " " + points[0].join(" ") +
@@ -591,113 +186,15 @@
         " C" + (points[2][0] + reach * 0.6) + " " + low + " " + (end - (end - points[2][0]) * 0.45) + " " + (low - 70) + " " + (end + 20) + " " + (low - 70));
     }
 
-    // How far along the thread a point lies, from 0 to 1
-    function along(point) {
-      var total = thread.getTotalLength();
-      var from = 0, to = total;
-      for (var i = 0; i < 24; i++) {
-        var middle = (from + to) / 2;
-        if (thread.getPointAtLength(middle).x < point[0]) from = middle; else to = middle;
-      }
-      return from / total;
-    }
-
-    function hide(path) {
-      var length = path.getTotalLength();
-      gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-    }
-
     measure();
-
-    var play = null;
-
-    // The whole drawing, in seconds. It plays by itself; scrolling on only hurries it
-    function prepare() {
-      if (play) play.kill();
-      hide(thread);
-      all(".habit-line").forEach(hide);
-      play = gsap.timeline({ paused: true, defaults: { ease: "none" } });
-      play.fromTo(".how-head", { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: "power2.out" }, 0.1)
-        .to(thread, { strokeDashoffset: 0, duration: 6.5, ease: "sine.inOut" }, 0.9);
-      habits.forEach(function (habit, i) {
-        // when the thread, easing in and out, reaches this habit
-        var at = 0.9 + 6.5 * Math.acos(1 - 2 * along(points[i])) / Math.PI;
-        play.fromTo(habit.querySelector(".habit-node"), { scale: 0 }, { scale: 1, duration: 0.3 }, at - 0.1)
-          .fromTo(habit.querySelector(".habit-sketch"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.05 }, at + 0.1) // no stray dots beforehand
-          .to(habit.querySelectorAll(".habit-line"), { strokeDashoffset: 0, duration: 0.9, stagger: 0.08 }, at + 0.1)
-          .fromTo(habit.querySelector(".habit-text"), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: "power2.out" }, at + 0.2);
-      });
-      play.fromTo(".how-more", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 7.3);
-      play.eventCallback("onComplete", function () { how.classList.add("is-drawn", "is-grained"); });
-      play.progress(0);
-    }
-    prepare();
-
-    function begin() { play.timeScale(1).play(); }
-    function again() { play.pause(0); how.classList.remove("is-drawn", "is-grained"); }
-    // The drawing begins only once How I work has fully arrived on screen (after the page has
-    // come up over About), never while it is still on its way
-    function arrived() { return how.getBoundingClientRect().top <= 2; }
-    function seen() { if (arrived() && play.progress() === 0) begin(); }
-    how.addEventListener("seen", seen);
-    how.addEventListener("arrived", begin);
-    // whenever scrolling comes to rest with How I work fully in place, the drawing begins
-    window.ScrollTrigger.addEventListener("scrollEnd", seen);
-    how.addEventListener("unseen", again);
-
-    window.ScrollTrigger.create({
-      trigger: how,
-      start: "top top",
-      end: function () { return "+=" + window.innerHeight; },
-      pin: true,
-      anticipatePin: 1,
-      onRefresh: function (self) {
-        // a new screen size: measure afresh, keeping a finished drawing finished
-        var done = play.progress();
-        measure();
-        prepare();
-        play.progress(done);
-        if (self.progress > 0 || done > 0) begin();
-      },
-      onEnter: begin,
-      onLeaveBack: again,
-      onUpdate: function (self) {
-        // Once the thread is drawn, any step down (short or long) is the cue for the library
-        if (self.direction > 0 && how.classList.contains("is-drawn") && self.progress > 0.02) {
-          play.progress(1);
-          liftBlind();
-          return;
-        }
-        play.timeScale(self.progress > 0.25 ? 2.2 : 1);
-      },
-      onLeave: function () { play.progress(1); how.classList.remove("is-drawn"); liftBlind(); },
-      onEnterBack: function () { if (play.progress() === 1) how.classList.add("is-drawn"); }
-    });
+    function again() { requestAnimationFrame(measure); } // a new screen size: measured afresh
+    window.addEventListener("resize", again);
 
     return function () {
-      play.kill();
-      how.removeEventListener("seen", seen);
-      how.removeEventListener("arrived", begin);
-      window.ScrollTrigger.removeEventListener("scrollEnd", seen);
-      how.removeEventListener("unseen", again);
-      how.classList.remove("is-pinned");
+      window.removeEventListener("resize", again);
+      how.classList.remove("is-laid");
       habits.forEach(function (habit) { habit.removeAttribute("style"); });
-      settleHeader();
     };
-  }
-
-  // Phones: each sketch draws itself, once, when it comes into view
-  function drawHabitsWhenSeen() {
-    if (!window.IntersectionObserver) return;
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        watcher.unobserve(entry.target);
-        Array.prototype.forEach.call(entry.target.querySelectorAll(".habit-line"), function (path, i) { draw(path, 900, i * 160); });
-      });
-    }, { threshold: 0.6 });
-    all(".habit-sketch").forEach(function (sketch) { watcher.observe(sketch); });
-    return function () { watcher.disconnect(); };
   }
 
   /* ---------- From the library: three volumes on a shelf ----------
@@ -732,13 +229,63 @@
     });
     s += '<rect x="56" y="' + (H / 2 - 62) + '" width="' + (W - 96) + '" height="124" fill="#fff" stroke="none" opacity=".92"/>';
     s += '<path d="M56 ' + (H / 2 - 62) + " L" + (W - 40) + " " + (H / 2 - 62) + " L" + (W - 40) + " " + (H / 2 + 62) + " L56 " + (H / 2 + 62) + ' Z" stroke-width=".8" opacity=".6"/>';
-    // The pencil grain is the costliest thing to draw; a phone draws the covers without it, so the
-    // books are ready the moment the shelf comes into view (the hatching is the same either way)
+    // Computers draw the pencil grain as they go; touch screens have it drawn once (see penCovers)
     return (fineScreen ? '<g filter="url(#graphite)">' : "<g>") + s + "</g>";
   }
   var fineScreen = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   var ornament = '<svg class="cover-ornament" viewBox="0 0 46 10" aria-hidden="true" focusable="false"><path d="M2 5 L18 5 M28 5 L44 5 M23 1 L27 5 L23 9 L19 5 Z" fill="none" stroke="#45443F" stroke-width="1"/></svg>';
+
+  // The pencil grain is the costliest thing to draw, and a tablet or phone would draw it afresh
+  // each time a book turns. So there each cover is drawn once, grain and all, early on, and kept
+  // as a finished picture: turning a book then only moves the picture. Until it is ready, or if
+  // the browser cannot make it, the clean drawing beneath shows instead.
+  function penCovers() {
+    var fronts = all(".book-front > svg:first-child");
+    var edge = 6; // room round the cover for the pencil's wander
+    var box = [-edge, -edge, 270 + 2 * edge, 369 + 2 * edge];
+    var grain = $("#graphite").cloneNode(true);
+    grain.setAttribute("filterUnits", "userSpaceOnUse"); // the cover and no more
+    ["x", "y", "width", "height"].forEach(function (name, i) { grain.setAttribute(name, box[i]); });
+    grain = new XMLSerializer().serializeToString(grain);
+
+    function pen(i) {
+      var front = fronts[i];
+      if (!front) return;
+      function next() { setTimeout(function () { pen(i + 1); }, 60); } // one at a time, with a breath between
+      var scale = 300 / 270 * Math.min(window.devicePixelRatio || 1, 2); // sharp at a book's full size
+      var width = Math.round(box[2] * scale);
+      var height = Math.round(box[3] * scale);
+      var picture = new Image();
+      picture.onerror = next;
+      picture.onload = function () {
+        var sheet = document.createElement("canvas");
+        sheet.width = width;
+        sheet.height = height;
+        var pencil = sheet.getContext("2d");
+        try {
+          pencil.drawImage(picture, 0, 0, width, height);
+          // a look at the cover's left edge: if nothing was drawn, the clean drawing stays
+          var marks = pencil.getImageData(0, Math.round(height / 2), Math.round(width / 8), 20).data;
+          if (!marks.some(function (value) { return value > 60; })) return next();
+        } catch (error) { return next(); }
+        sheet.toBlob(function (finished) {
+          if (!finished) return next();
+          var cover = new Image();
+          cover.className = "cover-pencil";
+          cover.alt = "";
+          cover.onerror = next;
+          cover.onload = function () { front.replaceWith(cover); next(); };
+          cover.src = URL.createObjectURL(finished);
+        });
+      };
+      picture.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '" viewBox="' + box.join(" ") + '">' +
+        "<defs>" + grain + "</defs>" +
+        '<g fill="none" stroke="#45443F" stroke-linecap="round" filter="url(#graphite)">' + front.innerHTML + "</g></svg>");
+    }
+    pen(0);
+  }
 
   function buildLibrary() {
     var library = $(".library");
@@ -896,6 +443,11 @@
         volumes[middle].querySelector(".book-cover").focus();
       }
     });
+
+    if (!fineScreen) {
+      if (document.readyState === "complete") penCovers();
+      else window.addEventListener("load", penCovers);
+    }
 
     library.querySelector(".library-controls").hidden = false;
     library.classList.add("is-live", "is-still"); // the books take their places at once, unseen
@@ -1116,34 +668,23 @@
 
   /* ---------- The menu: each link goes to its part of Home ----------
      About, A Closer Look (the library) and Writing (the writing desk). The page moves there
-     at once, passing the scenes in between without playing them: About's change of scene
-     and the green blind belong to scrolling, not to the menu. */
+     at once. */
 
-  // Arriving with a part named, the browser may move there itself before the scenes are
-  // ready, so the scenes stand aside from the start until the page has settled there
   var named = ["about", "library", "at-play", "writing"].indexOf(location.hash.slice(1)) !== -1;
-  var jumping = named;
 
   function placeOf(id) {
     var el = document.getElementById(id);
     if (!el) return null;
-    var ST = window.ScrollTrigger;
-    var scene = ST && ST.getById("window");
-    if (id === "about" && scene) return scene.end + 1; // as Skip does: just past the window
     var mark = el.querySelector(".library-window, .desk-drawing, .eyebrow") || el; // a part's picture comes first, where it has one
-    // a heading rests a little below the header, as after the blind
+    // a heading rests a little below the header
     return Math.max(0, mark.getBoundingClientRect().top + window.scrollY - (id === "about" ? 112 : 120));
   }
 
   function goTo(id) {
     var y = placeOf(id);
     if (y === null) return false;
-    jumping = true;
-    if (blind && blindLift) blindLift.progress(1);
     window.scrollTo({ top: y, behavior: "instant" });
-    if (window.ScrollTrigger) window.ScrollTrigger.update();
     setTimeout(function () {
-      jumping = false;
       var heading = document.getElementById(id).querySelector("h2");
       if (heading) {
         heading.setAttribute("tabindex", "-1");
@@ -1300,26 +841,10 @@
     } });
   }, true);
 
-  // Skip: straight to the scene after the window
-  $(".guide-skip").addEventListener("click", function (event) {
-    var heading = $("#about-title") || $("#how-title");
-    event.preventDefault();
-    window.scrollTo(0, window.ScrollTrigger.getById("window").end + 1);
-    heading.setAttribute("tabindex", "-1");
-    setTimeout(function () { heading.focus({ preventScroll: true }); }, 200);
-  });
-
-  if (window.gsap && window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-    window.ScrollTrigger.config({ ignoreMobileResize: true });
-    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 600px)", playScene);
-    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (max-width: 599px)", turnSeasons);
-    // The quick change of scene from About to How I work is for computers only (my choice): on
-    // tablets and phones, About simply scrolls on into How I work
-    window.gsap.matchMedia().add("(prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 900px) and (hover: hover) and (pointer: fine)", playBridge);
+  if (window.gsap) {
     window.gsap.matchMedia()
-      .add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 900px)", playThread)
-      .add("(prefers-reduced-motion: no-preference) and (max-width: 899px)", drawHabitsWhenSeen);
+      .add("(prefers-reduced-motion: no-preference)", turnSeasons)
+      .add("(prefers-reduced-motion: no-preference) and (min-height: 480px) and (min-width: 900px)", layThread);
     if (document.readyState === "complete") fetchSeasons();
     else window.addEventListener("load", fetchSeasons);
   }
@@ -1341,9 +866,8 @@
     all("image").forEach(function (image) { add(image.getAttribute("href")); });
     var idle = window.requestIdleCallback || function (then) { setTimeout(function () { then({ timeRemaining: function () { return 8; } }); }, 250); };
     function busy() {
-      // not while the tab is hidden, the arrival plays, a sheet is open or the page steps back
-      return document.hidden || root.classList.contains("arriving") || root.classList.contains("has-sheet") ||
-        !!document.querySelector(".lw-fly");
+      // not while the tab is hidden, the arrival plays or a sheet is open
+      return document.hidden || root.classList.contains("arriving") || root.classList.contains("has-sheet");
     }
     function next() {
       if (!sources.length) return;
@@ -1429,13 +953,7 @@
     });
   }
 
-  function show(selector) {
-    all(selector).forEach(function (el) { el.classList.add("is-in"); });
-  }
-
   function arrive() {
-    var frame = all(".win-frame .win-draw");
-
     wait(250)
       .then(function () { $(".loader-name").classList.add("is-on"); return fillLine(); })
       .then(function () {
@@ -1453,53 +971,13 @@
         window.scrollTo(0, 0);
         shell.inert = skip.inert = false;
         fromAddress();
+        // The page behind is already whole, window and all: the loading page simply lifts off it
         root.classList.remove("is-loading");
+        root.classList.add("seedling-hint"); // the name shows beside the seedling, then folds in
+        setTimeout(function () { root.classList.remove("seedling-hint"); }, 2700);
         loader.classList.add("is-gone");
         loader.inert = true;
-        return wait(400);
-      })
-      .then(function () { show(".arrive-1"); return wait(700); })
-      .then(function () {
-        show(".arrive-2, .site-header, .sound");
-        // The seedling's one-off hint: the name shows, then folds in
-        root.classList.add("seedling-hint");
-        setTimeout(function () { root.classList.remove("seedling-hint"); }, 1900);
-        return wait(400);
-      })
-      .then(function () {
-        // The window, line by line. On touch screens the lines are drawn as clean graphite on a
-        // copy, while the grained window is prepared once, out of sight; then the grain settles
-        // over the drawing. Redrawing the grain on every frame is what made phones stutter.
-        var sash = $(".win-sash");
-        var plain = null;
-        var lines = frame;
-        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-          plain = sash.cloneNode(true);
-          plain.classList.add("win-sash-plain");
-          Array.prototype.forEach.call(plain.querySelectorAll("[filter]"), function (el) { el.removeAttribute("filter"); });
-          sash.parentNode.insertBefore(plain, sash.nextSibling);
-          sash.style.opacity = "0";
-          frame.forEach(function (path) { path.classList.add("is-drawing"); });
-          lines = all(".win-sash-plain .win-frame .win-draw");
-        }
-        var at = 0;
-        lines.forEach(function (path, i) {
-          draw(path, Math.min(1500, 300 + path.getTotalLength() * 1.2), at);
-          at += i < 4 ? 420 : 150;
-        });
-        return wait(at + 300).then(function () {
-          if (!plain) return wait(600);
-          sash.style.transition = "opacity 0.9s ease";
-          sash.style.opacity = "";
-          plain.style.transition = "opacity 0.9s ease";
-          plain.style.opacity = "0";
-          return wait(950).then(function () { plain.remove(); sash.style.transition = ""; });
-        });
-      })
-      .then(function () {
-        // Then the light, the shading, the paint behind the glass, and the shelf with all it holds, together
-        show(".win-hatch, .win-glow, .win-paint, .win-room, .guide");
-        return wait(2800);
+        return wait(1150);
       })
       .then(function () { root.classList.remove("arriving"); });
   }

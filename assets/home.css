@@ -48,7 +48,7 @@ html {
   border-bottom-color: transparent;
 }
 
-/* From edge to edge, in line with the Monet passage and the season's name */
+/* From edge to edge */
 @media (min-width: 768px) {
   .page-home .site-header.wrap {
     max-width: none;
@@ -307,6 +307,7 @@ html {
   width: 93.333%;
   height: 80.556%;
   overflow: hidden;
+  isolation: isolate; /* however the paintings are stacked, they stay behind the frame and the cat */
   border-radius: 50% 50% 0 0 / 48.28% 48.28% 0 0;
 }
 
@@ -317,16 +318,6 @@ html {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-/* The seasons melt into one another at their own pace, however fast the scrolling */
-.is-pinned .season-paint + .season-paint {
-  opacity: 0;
-  transition: opacity 0.8s ease-in-out;
-}
-
-.is-pinned .season-paint.is-shown {
-  opacity: 1;
 }
 
 .season-paint[hidden] {
@@ -429,32 +420,8 @@ html {
 
 /* ---------- The calm, still page (no motion): everything in order, nothing hidden ---------- */
 
-.win-credit-line:not(.is-now),
-.season,
-.guide,
-.wash {
+.win-credit-line:not(.is-now) {
   display: none;
-}
-
-.sky {
-  max-width: 720px;
-  margin: 56px auto 0;
-  padding: 0 var(--gutter);
-  text-align: center;
-}
-
-.sky-line {
-  max-width: none;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-optical-sizing: auto;
-  font-size: 24px;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.sky-line em {
-  color: var(--forest);
 }
 
 .year {
@@ -475,318 +442,8 @@ html {
   margin-bottom: 8px;
 }
 
-/* ---------- The window, played by scrolling ----------
-   assets/home.js adds .is-pinned when there is motion to play: the scene then
-   holds still, one screen tall, while scrolling turns the seasons. */
-
-.arrival.is-pinned {
-  --win-h: min(79vh, 58vw, 1060px);
-  --win-h: min(79svh, 58vw, 1060px);
-
-  height: 100vh;
-  height: var(--screen-h, 100dvh);
-  padding-bottom: 0;
-}
-
-.is-pinned .year {
-  display: none;
-}
-
-.is-pinned .win-move {
-  transform-origin: 50% 26%; /* the light above the horizon, which the visitor passes into */
-}
-
-.is-pinned .win-layer {
-  will-change: opacity, transform;
-}
-
-.is-pinned .win-credit {
-  position: absolute;
-  z-index: 3;
-  right: 90px;
-  bottom: 12px;
-  left: 90px;
-  display: grid;
-  margin: 0;
-  padding: 0;
-  line-height: 1.4;
-}
-
-.is-pinned .win-credit-line {
-  display: block;
-  grid-area: 1 / 1;
-  align-self: end;
-  opacity: 0;
-  visibility: hidden;
-}
-
-.is-pinned .win-credit-line.is-now {
-  opacity: 1;
-  visibility: inherit;
-  transition: opacity 0.4s ease;
-}
-
-.is-pinned .sky {
-  position: absolute;
-  z-index: 3;
-  top: 46%;
-  left: 4vw;
-  width: min(25vw, 360px, calc(46vw - 0.456 * var(--win-h) - 22px));
-  margin: 0;
-  padding: 0;
-  text-align: left;
-  pointer-events: none;
-}
-
-.is-pinned .sky-line {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  transform: translateY(-50%);
-  font-size: clamp(22px, 2.2vw, 34px);
-  line-height: 1.22;
-  opacity: 0; /* still there for screen readers */
-  translate: 0 -24px;
-  transition: opacity 0.3s ease, translate 0.3s ease;
-}
-
-/* A line still to come waits a little lower; the one on show rests in its place */
-.is-pinned .sky-line.is-shown ~ .sky-line,
-.is-pinned .sky.is-waiting .sky-line {
-  translate: 0 24px;
-}
-
-.is-pinned .sky-line.is-shown {
-  opacity: 1;
-  translate: 0 0;
-  transition: opacity 0.5s ease 0.2s, translate 0.5s ease 0.2s;
-}
-
-.is-pinned .season {
-  position: absolute;
-  z-index: 3;
-  top: 46%;
-  right: 4vw;
-  display: block;
-  text-align: right;
-  transform: translateY(-50%);
-}
-
-.season-name {
-  display: block;
-  margin-bottom: 10px;
-  color: var(--ink);
-  font-family: var(--serif);
-  font-optical-sizing: auto;
-  font-style: italic;
-  font-size: 24px;
-  line-height: 1.2;
-  transition: opacity 0.25s ease;
-}
-
-.season-name.is-changing {
-  opacity: 0;
-}
-
-.season-ticks {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-}
-
-.season-ticks i {
-  position: relative;
-  width: 30px;
-  height: 2px;
-  background: var(--line);
-}
-
-.season-ticks i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--ink);
-  transform: scaleX(var(--filled, 0));
-  transform-origin: left;
-}
-
-.is-pinned .guide {
-  position: absolute;
-  z-index: 7;
-  bottom: 20px;
-  left: 20px;
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 16px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 23px;
-  font-size: 13px;
-}
-
-.guide-scroll {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  color: var(--ink-soft);
-}
-
-.guide-scroll svg {
-  width: 8px;
-  height: 16px;
-  animation: guide-bob 2s ease-in-out infinite;
-}
-
-@keyframes guide-bob {
-  50% { transform: translateY(3px); }
-}
-
 #how-title:focus {
-  outline: none; /* focus is only resting here after Skip */
-}
-
-.guide-skip {
-  padding: 12px 0;
-  color: var(--ink);
-  text-decoration-color: var(--line);
-}
-
-.guide.is-under-way:not(.is-done) .guide-scroll,
-.guide:not(.is-under-way) .guide-pause,
-.guide.is-done .guide-pause {
-  display: none;
-}
-
-.guide-pause {
-  min-width: 3.4em; /* "Pause" and "Play" take the same room */
-  min-height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: var(--ink);
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-}
-
-/* The light beyond the glass deepens straight into the green of the next scene */
-.is-pinned .wash {
-  position: absolute;
-  z-index: 6;
-  inset: 0;
-  display: block;
-  background: var(--forest);
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Phones and squarer screens: season above the window, the lines beneath it */
-@media (max-width: 899px), (max-aspect-ratio: 6 / 5) {
-  .arrival.is-pinned {
-    --win-h: min(74vw, 62vh);
-    --win-h: min(74vw, 62svh);
-  }
-
-  .is-pinned .season {
-    top: 76px;
-    right: 0;
-    left: 0;
-    text-align: center;
-    transform: none;
-  }
-
-  .season-name {
-    margin-bottom: 6px;
-  }
-
-  .season-ticks {
-    justify-content: center;
-  }
-
-  .is-pinned .sky {
-    top: var(--sky-top, 70%); /* just under the shelf; set by assets/home.js */
-    right: 24px;
-    left: 24px;
-    width: auto;
-    text-align: center;
-  }
-
-  .is-pinned .sky-line {
-    transform: none;
-    font-size: clamp(20px, 3.4vw, 28px);
-    text-wrap: balance;
-  }
-}
-
-@media (max-width: 599px) {
-  .arrival.is-pinned {
-    --win-h: min(105vw, 50vh);
-    --win-h: min(105vw, 50svh);
-  }
-
-  .is-pinned .win-credit {
-    right: 20px;
-    bottom: 72px; /* above Pause, Skip and the phonograph */
-    left: 20px;
-  }
-
-  .is-pinned .win-credit-more {
-    display: none;
-  }
-
-  .is-pinned .guide {
-    bottom: 20px;
-    left: 14px;
-    padding: 0 12px;
-  }
-}
-
-/* ---------- The arrival: shown step by step, first page of a visit only ---------- */
-
-.arriving .arrive {
-  opacity: 0;
-  transform: translateY(10px);
-}
-
-.arriving .arrive.is-in {
-  opacity: 1;
-  transform: none;
-  transition: opacity 1.2s ease, transform 1.2s ease;
-}
-
-/* "!important" because the scroll scene keeps its own values on some of these,
-   ready for later; the arrival has the last word until it is done */
-.arriving .site-header,
-.arriving .win-paint,
-.arriving .win-glow,
-.arriving .win-hatch,
-.arriving .win-room,
-.arriving .sound,
-.arriving .guide {
-  opacity: 0 !important;
-}
-
-.arriving .site-header.is-in,
-.arriving .sound.is-in,
-.arriving .guide.is-in {
-  opacity: 1 !important;
-  transition: opacity 1s ease;
-}
-
-.arriving .win-paint.is-in,
-.arriving .win-glow.is-in,
-.arriving .win-hatch.is-in,
-.arriving .win-room.is-in {
-  opacity: 1 !important;
-  transition: opacity 2.6s ease;
-}
-
-/* Until its turn comes, a line of the window has not been drawn yet */
-.arriving .win-sash .win-draw:not(.is-drawing) {
-  visibility: hidden;
+  outline: none; /* focus is only resting here after the menu */
 }
 
 /* Nothing animates for visitors who reduce motion */
@@ -798,39 +455,8 @@ html {
 
 /* ---------- How I work: three habits, one thread ----------
    Without motion, and on phones, a plain green section. assets/home.js adds
-   .is-pinned on wider screens: a cream pencil line then draws itself across, by
-   itself, with a habit at each of three points. */
-
-/* When the window scene plays, this one waits beneath its last moment, so green meets
-   green with no seam and nothing scrolls past in between */
-.how-place.is-beneath {
-  position: relative;
-  z-index: 1;
-  margin-top: -100vh;
-  margin-top: calc(-1 * var(--screen-h, 100dvh));
-}
-
-.how-place.is-beneath {
-  pointer-events: none;
-}
-
-.is-beneath .how {
-  pointer-events: auto;
-  transition: opacity 0.5s ease;
-}
-
-.is-beneath .how.is-away {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.page-home .site-header {
-  transition: opacity 0.4s ease;
-}
-
-.page-home .site-header.is-aside:not(:focus-within):not(.is-open) {
-  opacity: 0;
-}
+   .is-laid on wider screens: a cream pencil line then runs across, with a habit
+   at each of three points. */
 
 .how {
   --how-ground: var(--forest);
@@ -889,6 +515,12 @@ html {
   overflow: visible;
 }
 
+/* The sketches draw themselves again when tapped, without the browser's grey flash */
+.habit-sketch,
+.fields li {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .habit-line,
 .thread-line {
   fill: none;
@@ -933,15 +565,15 @@ html {
   }
 }
 
-.how.is-pinned {
+.how.is-laid {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  height: var(--screen-h, 100dvh);
+  height: 100svh; /* steady while a tablet's toolbars come and go */
   padding: 76px 4vw 16px;
 }
 
-.is-pinned .habits {
+.is-laid .habits {
   position: relative;
   display: block;
   flex: 1;
@@ -951,11 +583,11 @@ html {
   margin: 0 auto;
 }
 
-.how.is-pinned {
+.how.is-laid {
   justify-content: center;
 }
 
-.is-pinned .thread {
+.is-laid .thread {
   position: absolute;
   top: 0;
   left: 50%;
@@ -975,7 +607,7 @@ html {
 }
 
 /* Each habit hangs from its own point on the thread */
-.is-pinned .habit {
+.is-laid .habit {
   position: absolute;
   top: var(--y, 50%);
   left: var(--x, 50%);
@@ -986,7 +618,7 @@ html {
   transform: translateX(-50%);
 }
 
-.is-pinned .habit-node {
+.is-laid .habit-node {
   position: absolute;
   top: -8px;
   left: calc(50% - 8px);
@@ -998,14 +630,14 @@ html {
   border-radius: 50%;
 }
 
-.is-pinned .habit-sketch {
+.is-laid .habit-sketch {
   position: absolute;
   bottom: 22px;
   left: calc(50% - 52px);
   margin: 0;
 }
 
-.is-pinned .habit-text {
+.is-laid .habit-text {
   position: absolute;
   top: 26px;
   right: 0;
@@ -1013,17 +645,17 @@ html {
 }
 
 /* The middle one sits on a crest: its words above, its sketch below */
-.is-pinned .habit:nth-of-type(2) .habit-sketch {
+.is-laid .habit:nth-of-type(2) .habit-sketch {
   top: 22px;
   bottom: auto;
 }
 
-.is-pinned .habit:nth-of-type(2) .habit-text {
+.is-laid .habit:nth-of-type(2) .habit-text {
   top: auto;
   bottom: 24px;
 }
 
-.is-pinned .how-more {
+.is-laid .how-more {
   margin-top: 4px;
 }
 
@@ -1372,6 +1004,17 @@ html {
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+/* Touch screens: the same cover, pencil grain and all, drawn once and kept as a picture.
+   It reaches a little past the cover (6 of its 270 by 369 units), for the pencil's wander */
+.cover-pencil {
+  position: absolute;
+  top: calc(-100% * 6 / 369);
+  left: calc(-100% * 6 / 270);
+  width: calc(100% * 282 / 270);
+  max-width: none;
+  height: calc(100% * 381 / 369);
 }
 
 .book-face svg g {
@@ -1908,14 +1551,22 @@ html {
   text-align: center;
 }
 
-.is-beneath .home-about {
-  pointer-events: auto;
-  transition: opacity 0.5s ease;
+/* Room to breathe between About and How I work, which share one green */
+@media (min-width: 600px) {
+  .home-about {
+    padding-bottom: 56px;
+  }
 }
 
-.is-beneath .home-about.is-away {
-  opacity: 0;
-  pointer-events: none;
+@media (min-width: 900px) and (min-height: 480px) {
+  .home-about {
+    padding-bottom: 88px;
+  }
+}
+
+/* The same green beneath both, so no hair of white paper shows where they meet */
+.how-place {
+  background: var(--forest);
 }
 
 .home-about-head .eyebrow {
@@ -2021,15 +1672,6 @@ html {
   line-height: 1.25;
 }
 
-.home-about.is-scene {
-  min-height: 100vh;
-  min-height: var(--screen-h, 100dvh);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-top: 72px;
-}
-
 /* ---------- The mantel, quietly alive: candle flames flicker, the bluebells sway, the clock
    ticks and its pendulum swings, and steam rises from the tea. Nothing moves for
    visitors who reduce motion. ---------- */
@@ -2100,61 +1742,6 @@ html {
   100% { opacity: 0; transform: translateY(-10px) scaleY(1.1); }
 }
 
-/* Where Home waits (wider screens): "Scroll ↓", in the same place and manner as on the window */
-.about-scroll,
-.how-scroll {
-  display: none;
-}
-
-.how.is-pinned .how-scroll {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.how.is-pinned.is-drawn .how-scroll {
-  opacity: 1;
-}
-
-.home-about.is-scene .about-scroll,
-.how.is-pinned .how-scroll {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  min-height: 46px;
-  margin: 0;
-  padding: 0 16px;
-  background: var(--surface); /* white, like the phonograph */
-  border: 1px solid var(--line);
-  border-radius: 23px;
-  color: var(--ink-soft);
-  font-size: 13px;
-  transition: opacity 0.4s ease;
-}
-
-.about-scroll svg,
-.how-scroll svg {
-  width: 8px;
-  height: 16px;
-  animation: guide-bob 2s ease-in-out infinite;
-}
-
-/* The painting's caption keeps clear of the Scroll and Skip buttons */
-@media (min-width: 900px) {
-  .is-pinned .win-credit {
-    right: 230px;
-    left: 230px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .about-scroll svg,
-.how-scroll svg { animation: none; }
-}
-
-/* From How I work to the library: the green blind, drawn up to reveal the shelf */
 /* Between the library and the writing desk: a little room, and nothing more */
 .library {
   padding-bottom: 72px;
@@ -2261,11 +1848,6 @@ html {
   overflow: visible;
 }
 
-.lw-glass {
-  fill: var(--forest);
-  opacity: 0; /* green only while stepping back out of How I work, dissolving into the painting */
-}
-
 .lw-sash,
 .lw-frame {
   fill: none;
@@ -2288,15 +1870,7 @@ html {
   fill: var(--paper);
 }
 
-/* the light copy of the window that travels while the page steps back out */
-.lw-fly {
-  position: fixed;
-  z-index: 15;
-  margin: 0;
-  pointer-events: none;
-}
-
-/* the step back starts very close: nothing of it may widen the page meanwhile */
+/* nothing that runs to the edges, such as the thread, may widen the page */
 .page-home main {
   overflow-x: clip;
 }
@@ -2499,9 +2073,6 @@ main h2[tabindex="-1"]:focus {
 /* ---------- Kind to phones ----------
    Small things that move are given a layer of their own, so that moving them never makes the
    browser redraw the pencil texture beneath (the costliest thing on the page to draw). */
-.guide-scroll svg,
-.about-scroll svg,
-.how-scroll svg,
 .win-move {
   will-change: transform;
 }
@@ -2543,29 +2114,26 @@ main h2[tabindex="-1"]:focus {
   animation: none;
 }
 
-/* The plain copy of the window's lines, drawn on touch screens before the grain settles */
-.win-sash-plain {
-  pointer-events: none;
-}
-
 .win-sash {
   will-change: opacity;
 }
 
-/* ---------- Phones: the window as a picture on the page (assets/home.js adds .is-turning) ----------
-   The paintings turn by themselves; the season and its ticks above, the credit beneath the
-   window, then Monet's line, one at a time. */
-.is-turning .year {
-  display: none;
-}
-
-.is-turning .season-paint + .season-paint {
+/* ---------- The window as a picture on the page (assets/home.js adds .is-turning) ----------
+   The paintings turn by themselves, each fading in over the last; beneath the window, the
+   credit of the one showing. */
+.is-turning .season-paint {
   opacity: 0;
-  transition: opacity 0.8s ease-in-out;
 }
 
-.is-turning .season-paint.is-shown {
+.is-turning .season-paint.is-last {
+  z-index: 1;
   opacity: 1;
+}
+
+.is-turning .season-paint.is-now {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 1s ease-in-out;
 }
 
 .is-turning .win-credit {
@@ -2590,76 +2158,19 @@ main h2[tabindex="-1"]:focus {
   transition: opacity 0.5s ease;
 }
 
-.is-turning .season {
-  display: block;
-  margin: 28px auto 0;
-  text-align: center;
+/* The credit keeps clear of the phonograph in the corner */
+@media (min-width: 600px) {
+  .is-turning .win-credit {
+    padding: 0 100px;
+  }
 }
 
-.is-turning .season-ticks {
-  justify-content: center;
-}
-
-.is-turning .season-ticks i::after {
-  transition: transform 1.8s linear;
-}
-
-.is-turning .sky {
-  display: grid;
-  margin-top: 16px;
-}
-
-.is-turning .sky-line {
-  grid-area: 1 / 1;
-  align-self: start;
-  opacity: 0;
-  translate: 0 12px;
-  transition: opacity 0.4s ease, translate 0.4s ease;
-}
-
-.is-turning .sky-line.is-shown {
-  opacity: 1;
-  translate: 0 0;
-  transition: opacity 0.6s ease 0.2s, translate 0.6s ease 0.2s;
-}
-
-/* ---------- How I work on touch screens: clean lines first, then the grain settles ---------- */
-.habit-line-grain,
-.thread-line-grain {
-  fill: none;
-  stroke: var(--how-ink);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.thread-line-grain {
-  stroke-width: 1.8;
-}
-
-.how .grain-layer {
-  opacity: 0;
-}
-
-svg.grain-layer,
-svg.plain-layer {
-  will-change: opacity;
-}
-
-/* A sketch's grained copy lies exactly over the sketch (placed by assets/home.js) */
-.habit-sketch.grain-layer {
-  position: absolute;
-  margin: 0;
-  pointer-events: none;
-}
-
-.how.is-grained .grain-layer {
-  opacity: 1;
-  transition: opacity 0.8s ease;
-}
-
-.how.is-grained .plain-layer {
-  opacity: 0 !important; /* over the drawing's own "fully shown" */
-  transition: opacity 0.8s ease;
+/* Computers, and tablets held sideways: the window sized so that it all fits on one screen */
+@media (min-width: 900px) and (min-height: 500px) and (min-aspect-ratio: 6 / 5) and (prefers-reduced-motion: no-preference) {
+  .arrival {
+    --win-h: min(70vh, 56vw, 900px);
+    --win-h: min(70svh, 56vw, 900px);
+  }
 }
 
 /* The four paintings shown whole are for the still page only (visitors who reduce motion);

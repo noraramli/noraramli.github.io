@@ -74,45 +74,48 @@ if (document.documentElement.classList.contains("seedling-hint")) {
   watcher.observe(band.querySelector(".envelope"));
 })();
 
-/* ---------- The five fields (Home) ----------
+/* ---------- The five fields and the three habits (Home) ----------
    Each field has a small pencil sketch (mortar and pestle, open book, speaking trumpet,
-   two figures, seedling). They draw themselves in turn once the fields are seen, and
-   again when pointed at. For visitors who reduce motion, they are simply there. */
+   two figures, seedling), and so has each habit (needle, joined dots, scissors). They stand
+   ready drawn, and draw themselves again when pointed at, clicked or tapped (not for
+   visitors who reduce motion). */
 (function () {
   var fields = document.querySelectorAll(".fields li");
   if (!fields.length) return;
   var NS = "http://www.w3.org/2000/svg";
   var still = !window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
 
-  // Draws an SVG's lines one after another; a filled shape fades in at the end
-  function drawLines(svg, total, startDelay) {
-    if (still) return;
-    var lines = svg.querySelectorAll("path:not(.fill), rect, line");
-    var lengths = [], sum = 0;
-    lines.forEach(function (p) { var L = p.getTotalLength ? p.getTotalLength() : 100; lengths.push(L); sum += L; });
-    var delay = startDelay || 0;
+  // Draws an SVG's lines one after another. A sketch already drawing is left to finish, so a
+  // tap, which a touch screen reports as pointing and then a click, draws it only once
+  function drawLines(svg, total) {
+    if (still || svg.dataset.drawing) return;
+    svg.dataset.drawing = "yes";
+    var lines = svg.querySelectorAll("path, circle, ellipse, line");
+    var lengths = [], sum = 0, delay = 0;
+    lines.forEach(function (p) { var L = p.getTotalLength(); lengths.push(L); sum += L; });
     lines.forEach(function (p, k) {
-      var L = lengths[k], d = total * L / sum;
       p.style.transition = "none";
-      p.style.strokeDasharray = L;
-      p.style.strokeDashoffset = L;
-      p.getBoundingClientRect();
+      p.style.strokeDasharray = lengths[k];
+      p.style.strokeDashoffset = lengths[k];
+    });
+    svg.getBoundingClientRect(); // the blank sheet is taken in before the drawing begins
+    lines.forEach(function (p, k) {
+      var d = total * lengths[k] / sum;
       p.style.transition = "stroke-dashoffset " + Math.round(d) + "ms ease-in-out " + Math.round(delay) + "ms";
       p.style.strokeDashoffset = 0;
       delay += d;
     });
-    svg.querySelectorAll(".fill").forEach(function (f) {
-      f.style.transition = "none"; f.style.opacity = 0; f.getBoundingClientRect();
-      f.style.transition = "opacity .6s ease " + Math.round(delay) + "ms"; f.style.opacity = "";
-    });
+    setTimeout(function () { // finished: leave ordinary lines behind
+      lines.forEach(function (p) { p.style.transition = p.style.strokeDasharray = p.style.strokeDashoffset = ""; });
+      delete svg.dataset.drawing;
+    }, total + 100);
   }
-  function whenSeen(el, then, threshold) {
-    if (still || !window.IntersectionObserver) return;
-    var o = new IntersectionObserver(function (es) {
-      if (!es[0].isIntersecting) return;
-      o.disconnect(); then();
-    }, { threshold: threshold || 0.5 });
-    o.observe(el);
+
+  // Pointing at, clicking or tapping something draws its sketch again
+  function redraws(el, svg, total) {
+    ["mouseenter", "click"].forEach(function (name) {
+      el.addEventListener(name, function () { drawLines(svg, total); });
+    });
   }
 
   var SKETCH = [
@@ -136,14 +139,10 @@ if (document.documentElement.classList.contains("seedling-hint")) {
       svg.appendChild(p);
     });
     li.insertBefore(svg, li.firstChild);
-    li.addEventListener("mouseenter", function () { drawLines(svg, 900); });
+    redraws(li, svg, 900);
   });
-  if (!still) {
-    fields.forEach(function (li) { li.querySelectorAll(".stop-sketch path").forEach(function (p) { var L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; }); });
-    whenSeen(fields[0].parentNode, function () {
-      fields.forEach(function (li, k) { drawLines(li.querySelector(".stop-sketch"), 1100, 250 + k * 450); });
-    }, 0.3);
-  }
+
+  document.querySelectorAll(".habit-sketch").forEach(function (svg) { redraws(svg, svg, 1400); });
 
 })();
 
